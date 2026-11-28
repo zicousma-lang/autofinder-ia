@@ -19,5 +19,6 @@ Instructions exécutées par la tâche planifiée. Elles peuvent aussi être col
 7. Écrire le rapport `agent_emploi/RESULTATS_<date>.md` (même format que les précédents, liens Indeed cliquables sur chaque titre), puis le committer et le pousser sur la branche `claude/indeed-maintenance-job-agent-ou05qx`.
 
 ## Contraintes
-- Mobilité : non. L'Île-de-France seulement, sauf un 5x8 exceptionnel à signaler à part.
+- Rayon : **25 km maximum** à vol d'oiseau autour de la ville de référence (indiquée dans la tâche planifiée, pas dans ce dépôt). Indiquer la distance de chaque offre et écarter les autres.
+- Mobilité : non. Un 5x8 hors rayon n'est signalé qu'à part.
 - Ne jamais postuler à la place de l'utilisateur.
