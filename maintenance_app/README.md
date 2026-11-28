@@ -13,6 +13,19 @@ streamlit run app.py
 
 L'application s'ouvre dans le navigateur (http://localhost:8501).
 
+## Version mobile (téléphone)
+
+Le dossier `mobile/` contient une version web autonome (HTML/JavaScript) de l'application, utilisable sur
+téléphone sans installer Python : cours, simulateurs, exercices et tests. Elle est générée à partir du même
+contenu que l'application Streamlit :
+
+```bash
+python mobile/construire.py   # régénère mobile/index.html et mobile/maintenance-pro.html
+```
+
+`mobile/index.html` s'ouvre directement dans un navigateur (connexion Internet nécessaire pour charger
+les bibliothèques de graphiques et de formules). La progression y est gardée dans le navigateur.
+
 ## Contenu
 
 | Rubrique | Contenu |

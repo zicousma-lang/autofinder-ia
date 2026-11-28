@@ -1,0 +1,1304 @@
+<title>MaintenancePro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Mise en page : fiche d'atelier. Une colonne de lecture, barre d'onglets en bas sur téléphone,
+   chiffres présentés comme des plaques signalétiques, balisage de sécurité jaune/noir en tête. */
+:root {
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --sunk: #e4e9ee;
+  --fg: #16202a;
+  --muted: #566676;
+  --line: #d2dae2;
+  --grid: #e1e7ed;
+  --accent: #e3a400;
+  --accent-ink: #7d5a00;
+  --blue: #1f6fb2;
+  --violet: #6b4fc4;
+  --ok: #1d8a4c;
+  --warn: #b57400;
+  --bad: #c3362b;
+  --ok-bg: #e3f3ea;
+  --bad-bg: #fbe7e5;
+  --warn-bg: #fbf0d9;
+  --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10161c; --surface: #18212a; --sunk: #0c1116; --fg: #e5ecf2; --muted: #93a3b3;
+    --line: #2a3846; --grid: #233040; --accent: #f2b630; --accent-ink: #f2c45a; --blue: #5ea8e6;
+    --violet: #a48ef0; --ok: #4cc184; --warn: #e8a73a; --bad: #ef6b5f;
+    --ok-bg: #14301f; --bad-bg: #3a1916; --warn-bg: #352a12; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10161c; --surface: #18212a; --sunk: #0c1116; --fg: #e5ecf2; --muted: #93a3b3;
+  --line: #2a3846; --grid: #233040; --accent: #f2b630; --accent-ink: #f2c45a; --blue: #5ea8e6;
+  --violet: #a48ef0; --ok: #4cc184; --warn: #e8a73a; --bad: #ef6b5f;
+  --ok-bg: #14301f; --bad-bg: #3a1916; --warn-bg: #352a12; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: 2.1rem; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.25rem; }
+p { margin: 0; }
+a { color: var(--blue); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* En-tête */
+.tete { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--surface); border-bottom: 1px solid var(--line); }
+.balisage { height: 5px; background: repeating-linear-gradient(-45deg, var(--accent) 0 10px, #1b1b1b 10px 20px); }
+.tete-in { display: flex; align-items: center; gap: 12px; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 980px; margin: 0 auto; }
+.marque { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; text-decoration: none; color: var(--fg); letter-spacing: 0.02em; }
+.marque span { color: var(--accent-ink); }
+.tete-nav { display: flex; gap: 4px; margin-left: auto; }
+.tete-nav a { text-decoration: none; color: var(--muted); padding: 6px 10px; border-radius: 6px; font-size: 0.92rem; }
+.tete-nav a[aria-current="page"] { color: var(--fg); background: var(--sunk); font-weight: 600; }
+.maitrise-chip { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+
+/* Barre d'onglets mobile */
+.onglets-bas { display: none; }
+@media (max-width: 760px) {
+  .tete-nav { display: none; }
+  .maitrise-chip { margin-left: auto; }
+  .onglets-bas { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 9;
+    background: var(--surface); border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .onglets-bas a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 9px; text-decoration: none; color: var(--muted); font-size: 0.72rem; }
+  .onglets-bas a svg { width: 22px; height: 22px; }
+  .onglets-bas a[aria-current="page"] { color: var(--fg); font-weight: 600; }
+  .onglets-bas a[aria-current="page"] svg { color: var(--accent-ink); }
+  main { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+main { max-width: 980px; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 20px; }
+main > * { min-width: 0; }
+.lead { color: var(--muted); max-width: 65ch; }
+.sur { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+.carte { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.grille { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.pile { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ligne { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Plaques (indicateurs) */
+.plaques { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.plaque { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plaque .lbl { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.plaque .val { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; overflow-wrap: anywhere; }
+.plaque .det { font-size: 0.8rem; color: var(--muted); }
+
+/* Boutons */
+.btn { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; padding: 10px 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.btn:hover { background: var(--sunk); }
+.btn.prim { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn.prim:hover { opacity: 0.9; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.plein { width: 100%; justify-content: center; }
+
+/* Contrôles */
+.ctls { display: grid; gap: 12px 16px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; min-width: 0; }
+.ctl-l { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); }
+.ctl-l output { font-family: var(--font-mono); color: var(--fg); font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; accent-color: var(--blue); height: 28px; }
+select, input[type="text"], input[type="number"], input[type="search"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.bascule { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; cursor: pointer; }
+.bascule input { width: 20px; height: 20px; accent-color: var(--blue); }
+
+.seg { display: flex; gap: 4px; background: var(--sunk); padding: 4px; border-radius: 10px; overflow-x: auto; }
+.seg button { flex: 1 0 auto; border: 0; background: transparent; padding: 8px 12px; border-radius: 7px; cursor: pointer; color: var(--muted); font-weight: 500; white-space: nowrap; min-height: 40px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+
+/* Messages */
+.msg { border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; border-left: 4px solid; }
+.msg.ok { background: var(--ok-bg); border-color: var(--ok); }
+.msg.ko { background: var(--bad-bg); border-color: var(--bad); }
+.msg.info { background: var(--sunk); border-color: var(--blue); }
+.msg.att { background: var(--warn-bg); border-color: var(--warn); }
+
+/* Contenu de cours */
+.prose { max-width: 70ch; display: flex; flex-direction: column; gap: 10px; }
+.prose p, .prose li { overflow-wrap: anywhere; }
+.prose ul, .prose ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.prose blockquote { margin: 0; padding: 8px 12px; border-left: 3px solid var(--line); color: var(--muted); }
+.table-wrap { overflow-x: auto; max-width: 100%; }
+.prose table, table.t { border-collapse: collapse; font-size: 0.9rem; min-width: 100%; }
+.prose th, .prose td, table.t th, table.t td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.prose th, table.t th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.formule { background: var(--sunk); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+.formule math { font-size: 1.1rem; }
+.formule .leg { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+.encadre { background: var(--warn-bg); border-radius: 8px; padding: 10px 12px; }
+
+.mod-carte { text-decoration: none; color: inherit; }
+.mod-carte:hover { border-color: var(--muted); }
+.mod-code { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-ink); letter-spacing: 0.06em; }
+.badge { font-family: var(--font-mono); font-size: 0.7rem; padding: 2px 7px; border-radius: 999px; background: var(--sunk); color: var(--muted); white-space: nowrap; }
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+
+.barre { height: 8px; background: var(--sunk); border-radius: 999px; overflow: hidden; }
+.barre > i { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
+
+.mesure { display: flex; flex-direction: column; gap: 6px; }
+.mesure .haut { display: flex; justify-content: space-between; font-size: 0.85rem; }
+.mesure .haut b { font-family: var(--font-mono); font-weight: 500; }
+
+/* Zones ISO */
+.iso { position: relative; display: flex; height: 34px; border-radius: 6px; overflow: hidden; font-family: var(--font-mono); font-size: 0.8rem; color: #fff; }
+.iso > div { display: flex; align-items: center; justify-content: center; }
+.iso .z-A { background: #2f9e5e; } .iso .z-B { background: #78a83a; } .iso .z-C { background: #d39a1c; } .iso .z-D { background: #cf4a3f; }
+.iso .curseur { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--fg); box-shadow: 0 0 0 1px var(--surface); }
+.iso-ech { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+
+.graph { width: 100%; min-height: 260px; }
+.graph-erreur { padding: 20px; color: var(--muted); font-size: 0.9rem; background: var(--sunk); border-radius: 8px; }
+
+/* Quiz */
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--surface); }
+.opt input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--blue); flex: none; }
+.opt:has(input:checked) { border-color: var(--blue); background: var(--sunk); }
+.opt.bonne { border-color: var(--ok); background: var(--ok-bg); }
+.opt.fausse { border-color: var(--bad); background: var(--bad-bg); text-decoration: line-through; }
+.qnum { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+
+details.cas { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+details.cas > summary { padding: 14px 16px; cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+details.cas > summary::after { content: "+"; font-family: var(--font-mono); color: var(--muted); }
+details.cas[open] > summary::after { content: "−"; }
+details.cas > div { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+
+.verin svg { width: 100%; height: auto; display: block; }
+.note { font-size: 0.85rem; color: var(--muted); }
+.cache { display: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<header class="tete">
+  <div class="balisage" aria-hidden="true"></div>
+  <div class="tete-in">
+    <a class="marque" href="#accueil">Maintenance<span>Pro</span></a>
+    <nav class="tete-nav" aria-label="Navigation principale" id="nav-haut"></nav>
+    <span class="maitrise-chip" id="chip-maitrise"></span>
+  </div>
+</header>
+<main id="vue" tabindex="-1"></main>
+<nav class="onglets-bas" aria-label="Navigation" id="nav-bas"></nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<script>
+"use strict";
+const C = /*__CONTENU__*/;
+
+/* ===================================================================== Outils */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "html") el.innerHTML = v; // uniquement pour le contenu du cours (fichier de l'application)
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "style") el.style.cssText = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+const NF = {};
+function fr(x, dec = 2) {
+  if (!Number.isFinite(x)) return "—";
+  const f = NF[dec] || (NF[dec] = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: dec }));
+  return f.format(x);
+}
+const pc = (x, dec = 1) => fr(x * 100, dec) + " %";
+function lireNombre(t) {
+  if (t == null) return null;
+  t = String(t).replace(/[\s  %]/g, "").replace(",", ".");
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(t)) return null;
+  return parseFloat(t);
+}
+function estCorrect(saisie, attendu, tol) {
+  if (saisie == null) return false;
+  if (attendu === 0) return Math.abs(saisie) <= tol;
+  return Math.abs(saisie - attendu) <= Math.abs(attendu) * tol + 1e-9;
+}
+function md(texte) {
+  if (window.marked) return window.marked.parse(texte);
+  return texte.split(/\n{2,}/).map(p => "<p>" + p.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</p>").join("");
+}
+function tex(f) {
+  if (window.katex) {
+    try { return window.katex.renderToString(f, { output: "mathml", displayMode: true, throwOnError: false, strict: false }); }
+    catch (e) { /* repli ci-dessous */ }
+  }
+  return "<code>" + f.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</code>";
+}
+function envelopperTables(el) {
+  el.querySelectorAll("table").forEach(t => { const w = h("div", { class: "table-wrap" }); t.replaceWith(w); w.append(t); });
+  return el;
+}
+function melanger(arr, rnd = Math.random) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function linspace(a, b, n) { const r = new Array(n); for (let i = 0; i < n; i++) r[i] = a + (b - a) * i / (n - 1); return r; }
+function graine() { return Math.floor(Math.random() * 2 ** 31); }
+function Rng(seed) {
+  let s = seed >>> 0;
+  const u = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const r = {
+    u,
+    uniform: (a, b) => a + (b - a) * u(),
+    int: (a, b) => a + Math.floor(u() * (b - a)), // [a, b)
+    choice: arr => arr[Math.floor(u() * arr.length)],
+    normal: () => { let a = 0, b = 0; while (a === 0) a = u(); while (b === 0) b = u(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b); },
+    sample: (arr, k) => melanger(arr, u).slice(0, k),
+    shuffle: arr => melanger(arr, u),
+  };
+  return r;
+}
+
+/* ===================================================================== Calculs */
+const K = {
+  dispo: (mtbf, mttr) => mtbf / (mtbf + mttr),
+  gamma(z) {
+    if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * K.gamma(1 - z));
+    const g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+      12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    z -= 1; let x = c[0];
+    for (let i = 1; i < g + 2; i++) x += c[i] / (z + i);
+    const t = z + g + 0.5;
+    return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+  },
+  wR: (t, b, e, g = 0) => Math.exp(-Math.pow(Math.max(t - g, 0) / e, b)),
+  wLam: (t, b, e, g = 0) => { const x = Math.max(t - g, 0); return (b / e) * Math.pow(x / e, b - 1); },
+  wf: (t, b, e, g = 0) => { const l = K.wLam(t, b, e, g); return (Number.isFinite(l) ? l : 0) * K.wR(t, b, e, g); },
+  wMtbf: (b, e, g = 0) => g + e * K.gamma(1 + 1 / b),
+  phase: b => b < 0.95 ? "jeunesse (défaillances précoces, λ décroissant)" : b <= 1.05 ? "vie utile (défaillances aléatoires, λ constant)" : "usure (λ croissant)",
+  baignoire: (t, D) => K.wLam(Math.max(t, 1e-6), 0.5, D * 0.05) * 0.25 + 0.01 + K.wLam(t, 6, D),
+  coutPrev(T, b, e, cp, cc) {
+    const n = 200, pas = T / (n - 1); let I = 0, prev = 1;
+    for (let i = 1; i < n; i++) { const r = K.wR(i * pas, b, e); I += (prev + r) / 2 * pas; prev = r; }
+    const r = K.wR(T, b, e);
+    return (cp * r + cc * (1 - r)) / I;
+  },
+  trs(tr, arrets, cycle, prod, bonnes) {
+    const tf = Math.max(tr - arrets, 0), tn = prod * cycle / 60, tu = bonnes * cycle / 60;
+    const d = tf / tr, p = tf > 0 ? tn / tf : 0, q = prod ? bonnes / prod : 0;
+    return { tr, tf, tn, tu, d, p, q, trs: d * p * q };
+  },
+  niveau: (c, s = 12) => c >= 2 * s ? "Critique — action immédiate" : c >= s ? "Majeure — action planifiée" : "Acceptable — surveillance",
+  pareto(obj, sa = 0.8, sb = 0.95) {
+    const items = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+    const tot = items.reduce((s, x) => s + x[1], 0) || 1; let cum = 0;
+    return items.map(([cause, v]) => { const prec = cum; cum += v / tot; return { cause, v, part: v / tot, cumul: cum, classe: prec < sa ? "A" : prec < sb ? "B" : "C" }; });
+  },
+  ISO: {
+    "Groupe 2 (15–300 kW)|Rigide": [1.4, 2.8, 4.5], "Groupe 2 (15–300 kW)|Souple": [2.3, 4.5, 7.1],
+    "Groupe 1 (300 kW–50 MW)|Rigide": [2.3, 4.5, 7.1], "Groupe 1 (300 kW–50 MW)|Souple": [3.5, 7.1, 11.0],
+  },
+  ZONES: { A: "Machine neuve ou remise en état", B: "Fonctionnement acceptable sans restriction", C: "Fonctionnement limité : planifier une intervention", D: "Vibrations dangereuses : risque de dommage" },
+  zone(v, cle) { const [ab, bc, cd] = K.ISO[cle]; return v < ab ? "A" : v < bc ? "B" : v < cd ? "C" : "D"; },
+  roul(fr_, n, d, D, a = 0) {
+    const r = d / D * Math.cos(a * Math.PI / 180);
+    return { ftf: fr_ / 2 * (1 - r), bpfo: n / 2 * fr_ * (1 - r), bpfi: n / 2 * fr_ * (1 + r), bsf: D / (2 * d) * fr_ * (1 - r * r) };
+  },
+  L10: (C, P, typ = "billes") => Math.pow(C / P, typ === "billes" ? 3 : 10 / 3),
+  L10h: (C, P, n, typ = "billes") => K.L10(C, P, typ) * 1e6 / (60 * n),
+  ns: (f, p) => 60 * f / p,
+  gliss: (ns, n) => (ns - n) / ns,
+  Pa: (U, I, cos) => Math.sqrt(3) * U * I * cos,
+  couple: (P, n) => P / (2 * Math.PI * n / 60),
+  kloss: (g, cmax, gc) => 2 * cmax / (g / gc + gc / g),
+  surf: (D, d, sortie) => sortie ? Math.PI * (D / 1000) ** 2 / 4 : Math.PI * ((D / 1000) ** 2 - (d / 1000) ** 2) / 4,
+  forceVerin: (p, D, d = 0, sortie = true) => p * 1e5 * K.surf(D, d, sortie),
+  vitVerin: (Q, D, d = 0, sortie = true) => Q / 60000 / K.surf(D, d, sortie),
+  pHyd: (p, Q) => p * 1e5 * Q / 60000,
+  simuler(mtbf, mttr, horizon, seed) {
+    const r = Rng(seed), sig = 0.5, mu = Math.log(mttr) - sig * sig / 2;
+    let t = 0, marche = 0; const per = [];
+    while (t < horizon) {
+      let fin = Math.min(t - mtbf * Math.log(1 - r.u()), horizon);
+      per.push([t, fin, "Marche"]); marche += fin - t; t = fin;
+      if (t >= horizon) break;
+      fin = Math.min(t + Math.exp(mu + sig * r.normal()), horizon);
+      per.push([t, fin, "Panne"]); t = fin;
+    }
+    return { per, d: marche / horizon };
+  },
+};
+
+/* --- Traitement du signal (FFT radix 2) --- */
+function fft(re, im, inverse = false) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = (inverse ? 2 : -2) * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), m = len >> 1;
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < m; k++) {
+        const a = i + k, b = a + m;
+        const xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+        const ncr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = ncr;
+      }
+    }
+  }
+  if (inverse) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+}
+function spectre(s, fs) {
+  const n = s.length, re = new Float64Array(n), im = new Float64Array(n); let sw = 0;
+  for (let i = 0; i < n; i++) { const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1)); sw += w; re[i] = s[i] * w; }
+  fft(re, im);
+  const f = [], a = [];
+  for (let k = 0; k <= n / 2; k++) { f.push(k * fs / n); a.push(2 * Math.hypot(re[k], im[k]) / sw); }
+  return { f, a };
+}
+function rmsBande(s, fs, lo, hi) {
+  const n = s.length, re = Float64Array.from(s), im = new Float64Array(n); fft(re, im);
+  let e = 0;
+  for (let k = 1; k < n / 2; k++) { const f = k * fs / n; if (f >= lo && f <= hi) e += 2 * (re[k] ** 2 + im[k] ** 2); }
+  return Math.sqrt(e) / n;
+}
+function enveloppeBande(s, fs, lo, hi) {
+  // Signal analytique du signal filtré dans [lo, hi] : on garde les fréquences positives de la bande (×2).
+  const n = s.length, re = Float64Array.from(s), im = new Float64Array(n); fft(re, im);
+  for (let k = 0; k < n; k++) {
+    const f = k * fs / n, garder = k > 0 && k < n / 2 && f >= lo && f <= hi;
+    if (garder) { re[k] *= 2; im[k] *= 2; } else { re[k] = 0; im[k] = 0; }
+  }
+  fft(re, im, true);
+  const env = new Float64Array(n); let m = 0;
+  for (let i = 0; i < n; i++) { env[i] = Math.hypot(re[i], im[i]); m += env[i]; }
+  m /= n; for (let i = 0; i < n; i++) env[i] -= m;
+  return env;
+}
+const DEFAUTS = { balourd: "Balourd", desalignement: "Désalignement", desserrage: "Jeu / desserrage mécanique",
+  roulement_be: "Défaut de roulement (bague extérieure)", engrenage: "Défaut d'engrènement", electrique: "Défaut électrique (2 × fréquence réseau)" };
+const FS = 8192, N_DENTS = 23;
+function signalMachine(vitesse, a, bruit = 0.1, seed = 1) {
+  const r = Rng(seed), n = FS, fr_ = vitesse / 60, s = new Float64Array(n), T = i => i / FS, P2 = 2 * Math.PI;
+  const roul = K.roul(fr_, 9, 7.94, 39.04, 0);
+  for (let i = 0; i < n; i++) {
+    const t = T(i); let v = 0.3 * Math.sin(P2 * fr_ * t);
+    if (a.balourd) v += a.balourd * Math.sin(P2 * fr_ * t + 0.3);
+    if (a.desalignement) { const A = a.desalignement; v += 0.5 * A * Math.sin(P2 * fr_ * t) + A * Math.sin(P2 * 2 * fr_ * t + 1) + 0.3 * A * Math.sin(P2 * 3 * fr_ * t + 0.4); }
+    if (a.desserrage) { const A = a.desserrage; v += 0.4 * A * Math.sin(P2 * 0.5 * fr_ * t); for (let k = 1; k < 9; k++) v += A / k ** 0.7 * Math.sin(P2 * k * fr_ * t + 0.7 * k); }
+    if (a.engrenage) { const A = a.engrenage; v += A * (1 + 0.6 * Math.sin(P2 * fr_ * t)) * Math.sin(P2 * N_DENTS * fr_ * t); }
+    if (a.electrique) v += a.electrique * Math.sin(P2 * 100 * t + 0.2);
+    s[i] = v + bruit * r.normal();
+  }
+  if (a.roulement_be) {
+    const A = a.roulement_be * 2.5, per = 1 / roul.bpfo, fres = 2400, fen = Math.ceil(0.012 * FS);
+    for (let t0 = 0; t0 < 1; t0 += per) {
+      const i0 = Math.ceil(t0 * FS);
+      for (let i = i0; i < Math.min(n, i0 + fen); i++) { const dt = T(i) - t0; s[i] += A * Math.exp(-dt * 900) * Math.sin(P2 * fres * dt); }
+    }
+  }
+  return { s, fr: fr_, roul };
+}
+
+/* ===================================================================== Graphiques */
+function tok(nom) { return getComputedStyle(document.documentElement).getPropertyValue(nom).trim(); }
+function fusion(a, b) {
+  const r = Array.isArray(a) ? a.slice() : { ...a };
+  for (const [k, v] of Object.entries(b || {})) r[k] = v && typeof v === "object" && !Array.isArray(v) && a && typeof a[k] === "object" && !Array.isArray(a[k]) ? fusion(a[k], v) : v;
+  return r;
+}
+function graph(hauteur = 300) { return h("div", { class: "graph", style: `min-height:${hauteur}px` }); }
+function plot(el, traces, layout = {}) {
+  el._args = [traces, layout];
+  if (!window.Plotly) { el.replaceChildren(h("div", { class: "graph-erreur" }, "Graphique indisponible : la bibliothèque de tracé n'a pas pu être chargée. Vérifiez la connexion puis rechargez la page.")); return; }
+  const fg = tok("--fg"), grid = tok("--grid"), muted = tok("--muted");
+  const ax = { gridcolor: grid, zerolinecolor: grid, linecolor: grid, tickfont: { color: muted, size: 11 }, title: { font: { size: 12, color: muted } }, automargin: true };
+  const base = {
+    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", height: 300,
+    font: { family: "IBM Plex Sans, system-ui, sans-serif", size: 12, color: fg },
+    margin: { l: 50, r: 14, t: 30, b: 46 }, xaxis: ax, yaxis: ax, xaxis2: ax, yaxis2: ax,
+    legend: { orientation: "h", x: 0, y: 1.14, font: { size: 11 } }, hovermode: "x unified",
+    hoverlabel: { bgcolor: tok("--surface"), bordercolor: grid, font: { color: fg } },
+  };
+  Plotly.react(el, traces, fusion(base, layout), { displayModeBar: false, responsive: true });
+}
+function replotAll() { document.querySelectorAll(".graph").forEach(el => el._args && plot(el, ...el._args)); }
+const vline = (x, couleur, dash = "dot", yref = "paper", xref = "x") => ({ type: "line", x0: x, x1: x, y0: 0, y1: 1, xref, yref, line: { color: couleur, dash, width: 1.5 } });
+const annot = (x, texte, couleur, xref = "x", yref = "paper", y = 1) => ({ x, y, xref, yref, text: texte, showarrow: false, xanchor: "left", yanchor: "top", font: { size: 11, color: couleur } });
+
+/* Contrôles de démonstration : s = état, defs = descriptions, maj = fonction de rendu. */
+function controles(s, defs, maj, prefixe) {
+  let prevu = false;
+  const planifier = () => { if (prevu) return; prevu = true; requestAnimationFrame(() => { prevu = false; maj(); }); };
+  const box = h("div", { class: "ctls" });
+  for (const d of defs) {
+    const id = `${prefixe}-${d.k}`;
+    if (d.type === "select") {
+      const sel = h("select", { id }, d.options.map(([v, l]) => h("option", { value: v, selected: String(v) === String(s[d.k]) || null }, l)));
+      sel.addEventListener("change", () => { s[d.k] = d.num ? +sel.value : sel.value; planifier(); });
+      box.append(h("label", { class: "ctl", for: id }, h("span", { class: "ctl-l" }, d.label), sel));
+    } else if (d.type === "nombre") {
+      const inp = h("input", { id, type: "number", inputmode: "decimal", min: d.min, max: d.max, step: d.step, value: s[d.k] });
+      inp.addEventListener("input", () => { const v = parseFloat(inp.value); if (Number.isFinite(v) && v >= d.min && v <= d.max) { s[d.k] = v; planifier(); } });
+      box.append(h("label", { class: "ctl", for: id }, h("span", { class: "ctl-l" }, d.label), inp));
+    } else if (d.type === "bascule") {
+      const inp = h("input", { id, type: "checkbox", checked: s[d.k] || null });
+      inp.addEventListener("change", () => { s[d.k] = inp.checked; planifier(); });
+      box.append(h("label", { class: "bascule", for: id }, inp, d.label));
+    } else {
+      const fmt = d.fmt || (v => fr(v, 2));
+      const out = h("output", { for: id }, fmt(s[d.k]));
+      const inp = h("input", { id, type: "range", min: d.min, max: d.max, step: d.step, value: s[d.k] });
+      inp.addEventListener("input", () => { s[d.k] = +inp.value; out.textContent = fmt(s[d.k]); planifier(); });
+      d.ref && (d.ref.input = inp, d.ref.out = out, d.ref.fmt = fmt);
+      box.append(h("label", { class: "ctl", for: id }, h("span", { class: "ctl-l" }, d.label, out), inp));
+    }
+  }
+  return box;
+}
+function plaque(lbl, val, det) { return h("div", { class: "plaque" }, h("span", { class: "lbl" }, lbl), h("span", { class: "val" }, val), det ? h("span", { class: "det" }, det) : null); }
+function mesure(nom, v, seuils = [0.6, 0.85]) {
+  const coul = v < seuils[0] ? tok("--bad") : v < seuils[1] ? tok("--warn") : tok("--ok");
+  return h("div", { class: "mesure" }, h("div", { class: "haut" }, h("span", null, nom), h("b", null, pc(v))),
+    h("div", { class: "barre" }, h("i", { style: `width:${Math.min(100, Math.max(0, v * 100))}%;background:${coul}` })));
+}
+
+/* ===================================================================== Progression */
+const P = {
+  etat: { cours_termines: [], quiz: [], exercices: [], examens: [], maj: 0 },
+  ref: null, minuteur: null, sync: "locale",
+  charger() {
+    try { const t = localStorage.getItem("mp_progression"); if (t) Object.assign(this.etat, JSON.parse(t)); } catch (e) { /* stockage indisponible */ }
+  },
+  async brancher() {
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    try {
+      const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+      if (!db || !user) return;
+      const id = await user.id();
+      if (!id) return;
+      this.ref = db.collection("data/users/" + id).doc("progression");
+      const snap = await Promise.race([this.ref.get(), new Promise((_, rej) => setTimeout(() => rej(new Error("délai")), 10000))]);
+      const distant = snap.exists ? snap.data() : null;
+      if (distant && (distant.maj || 0) > (this.etat.maj || 0)) {
+        this.etat = { cours_termines: [], quiz: [], exercices: [], examens: [], ...JSON.parse(JSON.stringify(distant)) };
+        this.ecrireLocal(); this.sync = "compte"; afficher();
+      } else {
+        this.sync = "compte";
+        if (this.etat.maj) this.envoyer();
+        majChip();
+      }
+    } catch (e) { this.ref = null; }
+  },
+  ecrireLocal() { try { localStorage.setItem("mp_progression", JSON.stringify(this.etat)); } catch (e) { /* ignoré */ } },
+  envoyer() {
+    if (!this.ref) return;
+    clearTimeout(this.minuteur);
+    this.minuteur = setTimeout(() => {
+      const e = this.etat;
+      for (const k of ["quiz", "exercices", "examens"]) if (e[k].length > 400) e[k] = e[k].slice(-400);
+      this.ref.set(JSON.parse(JSON.stringify(e))).catch(() => { /* reste en local */ });
+    }, 800);
+  },
+  sauver() { this.etat.maj = Date.now(); this.ecrireLocal(); this.envoyer(); majChip(); },
+  maintenant: () => new Date().toISOString().slice(0, 19),
+  cours(id, fait) { const l = this.etat.cours_termines; const i = l.indexOf(id); if (fait && i < 0) l.push(id); if (!fait && i >= 0) l.splice(i, 1); this.sauver(); },
+  quiz(module, score, total) { this.etat.quiz.push({ module, score, total, date: this.maintenant() }); this.sauver(); },
+  exo(type, module, reussi) { this.etat.exercices.push({ type, module, reussi, date: this.maintenant() }); this.sauver(); },
+  examen(score, total) { this.etat.examens.push({ score, total, date: this.maintenant() }); this.sauver(); },
+  meilleur(id) { const s = this.etat.quiz.filter(q => q.module === id && q.total).map(q => q.score / q.total); return s.length ? Math.max(...s) : null; },
+  maitrise(id) {
+    const cours = this.etat.cours_termines.includes(id) ? 1 : 0, quiz = this.meilleur(id) || 0;
+    const ex = this.etat.exercices.filter(e => e.module === id).map(e => e.reussi);
+    const exo = ex.length ? ex.filter(Boolean).length / ex.length * Math.min(ex.length / 3, 1) : 0;
+    return 0.3 * cours + 0.4 * quiz + 0.3 * exo;
+  },
+  globale() { return C.modules.reduce((s, m) => s + this.maitrise(m.id), 0) / C.modules.length; },
+  reinitialiser() { this.etat = { cours_termines: [], quiz: [], exercices: [], examens: [], maj: 0 }; this.sauver(); },
+};
+function majChip() { $("#chip-maitrise").textContent = "Maîtrise " + Math.round(P.globale() * 100) + " %"; }
+
+/* ===================================================================== Données utiles */
+const MOD = Object.fromEntries(C.modules.map((m, i) => [m.id, { ...m, code: "M" + String(i + 1).padStart(2, "0") }]));
+const titreModule = id => MOD[id] ? MOD[id].titre : id;
+const TOUTES = Object.entries(C.questions).flatMap(([mid, qs]) => qs.map(q => [mid, q]));
+
+/* ===================================================================== Démonstrations */
+const DEMOS = {
+  baignoire: { titre: "Courbe en baignoire", module: "fondamentaux", f: demoBaignoire },
+  weibull: { titre: "Loi de Weibull", module: "fmd", f: demoWeibull },
+  montecarlo: { titre: "Simulation de disponibilité", module: "fmd", f: demoMonteCarlo },
+  optimisation: { titre: "Optimisation du préventif", module: "organisation", f: demoOptimisation },
+  trs: { titre: "Calculateur de TRS", module: "trs", f: demoTRS },
+  pareto: { titre: "Diagramme de Pareto", module: "analyse_pannes", f: demoPareto },
+  matrice: { titre: "AMDEC d'une pompe", module: "amdec", f: demoAmdec },
+  vibrations: { titre: "Simulateur vibratoire", module: "vibrations", f: demoVibrations },
+  pf: { titre: "Courbe P-F", module: "conditionnelle", f: demoPF },
+  roulement: { titre: "Durée de vie d'un roulement", module: "roulements", f: demoRoulement },
+  moteur: { titre: "Moteur asynchrone", module: "electrotech", f: demoMoteur },
+  verin: { titre: "Vérin hydraulique", module: "hydraulique", f: demoVerin },
+};
+
+function demoBaignoire(root, p) {
+  const s = { D: 100 }, g = graph(300);
+  root.append(h("p", { class: "lead" }, "Le taux de défaillance passe par trois phases. Faites varier la durée de vie pour étirer la courbe."),
+    controles(s, [{ k: "D", label: "Durée de vie avant usure", min: 50, max: 300, step: 10, fmt: v => fr(v, 0) }], maj, p), g,
+    h("div", { class: "grille" },
+      h("div", { class: "msg info" }, h("b", null, "Jeunesse. "), "Rodage, contrôle à la réception, déverminage."),
+      h("div", { class: "msg ok" }, h("b", null, "Vie utile. "), "Maintenance conditionnelle, correctif maîtrisé."),
+      h("div", { class: "msg ko" }, h("b", null, "Usure. "), "Préventif systématique, remplacement.")));
+  function maj() {
+    const D = s.D, t = linspace(0.5, D * 1.15, 300), y = t.map(x => K.baignoire(x, D));
+    const ymax = [...y].sort((a, b) => a - b)[Math.floor(y.length * 0.97)] * 1.1;
+    const zone = (x0, x1, c, txt) => [{ type: "rect", x0, x1, y0: 0, y1: 1, yref: "paper", fillcolor: c, line: { width: 0 }, layer: "below" }, annot(x0, txt, tok("--muted"))];
+    const z = [zone(0, D * 0.15, "rgba(31,111,178,0.10)", "Jeunesse"), zone(D * 0.15, D * 0.75, "rgba(29,138,76,0.10)", "Vie utile"), zone(D * 0.75, D * 1.15, "rgba(195,54,43,0.10)", "Usure")];
+    plot(g, [{ x: t, y, mode: "lines", line: { color: tok("--blue"), width: 3 }, name: "λ(t)", hovertemplate: "t = %{x:.0f}<br>λ = %{y:.3f}<extra></extra>" }],
+      { shapes: z.map(a => a[0]), annotations: z.map(a => a[1]), yaxis: { title: { text: "Taux de défaillance λ(t)" }, range: [0, ymax] }, xaxis: { title: { text: "Âge de l'équipement" } }, showlegend: false });
+  }
+  maj();
+}
+
+function demoWeibull(root, p) {
+  const s = { b: 2, e: 5000, g: 0 }, gR = graph(260), gf = graph(240), gl = graph(240), pl = h("div", { class: "plaques" }), ph = h("p", { class: "note" });
+  root.append(controles(s, [
+    { k: "b", label: "β : paramètre de forme", min: 0.3, max: 5, step: 0.1, fmt: v => fr(v, 1) },
+    { k: "e", label: "η : paramètre d'échelle (h)", min: 500, max: 20000, step: 500, fmt: v => fr(v, 0) },
+    { k: "g", label: "γ : paramètre de position (h)", min: 0, max: 5000, step: 250, fmt: v => fr(v, 0) },
+  ], maj, p), pl, ph, gR, gf, gl);
+  function maj() {
+    const { b, e, g } = s, t = linspace(0, g + e * 2.5, 300), m = K.wMtbf(b, e, g);
+    pl.replaceChildren(plaque("MTBF", fr(m, 0) + " h"), plaque("R(MTBF)", pc(K.wR(m, b, e, g))), plaque("B10 (10 % de défaillances)", fr(g + e * Math.pow(-Math.log(0.9), 1 / b), 0) + " h"));
+    ph.textContent = "Phase identifiée : " + K.phase(b) + ".";
+    const v = [vline(m, tok("--muted"))], an = [annot(m, "MTBF", tok("--muted"))];
+    plot(gR, [{ x: t, y: t.map(x => K.wR(x, b, e, g)), name: "R(t) fiabilité", line: { color: tok("--blue"), width: 3 } },
+      { x: t, y: t.map(x => 1 - K.wR(x, b, e, g)), name: "F(t) = 1 − R(t)", line: { color: tok("--accent"), dash: "dash" } }],
+    { height: 260, shapes: v, annotations: an, yaxis: { range: [0, 1.05], tickformat: ".0%" }, xaxis: { title: { text: "Temps (h)" } } });
+    plot(gf, [{ x: t, y: t.map(x => K.wf(x, b, e, g)), name: "f(t) densité de probabilité", fill: "tozeroy", line: { color: tok("--violet"), width: 2 } }],
+      { height: 240, shapes: v, xaxis: { title: { text: "Temps (h)" } }, showlegend: true });
+    const lam = t.map(x => K.wLam(x, b, e, g)), fin = lam.filter(Number.isFinite).sort((a, c) => a - c), cap = (fin[Math.floor(fin.length * 0.99)] || 1) * 1.5;
+    plot(gl, [{ x: t, y: lam.map(x => Number.isFinite(x) && x <= cap ? x : null), name: "λ(t) taux de défaillance", line: { color: tok("--bad"), width: 3 } }],
+      { height: 240, shapes: v, xaxis: { title: { text: "Temps (h)" } }, showlegend: true });
+  }
+  maj();
+}
+
+function demoMonteCarlo(root, p) {
+  const s = { mtbf: 120, mttr: 8, hor: 2000, seed: 42 };
+  const pl = h("div", { class: "plaques" }), g1 = graph(150), g2 = graph(260), note = h("p", { class: "note" });
+  const relancer = h("button", { class: "btn", type: "button", onclick: () => { s.seed = graine(); maj(); } }, "Nouvelle simulation");
+  root.append(h("p", { class: "lead" }, "Les pannes arrivent au hasard (loi exponentielle de moyenne MTBF) et les réparations durent en moyenne MTTR. La disponibilité mesurée converge vers la valeur théorique."),
+    controles(s, [
+      { k: "mtbf", label: "MTBF (h)", min: 20, max: 500, step: 10, fmt: v => fr(v, 0) },
+      { k: "mttr", label: "MTTR (h)", min: 1, max: 50, step: 1, fmt: v => fr(v, 0) },
+      { k: "hor", label: "Durée observée", type: "select", num: true, options: [[500, "500 h"], [1000, "1 000 h"], [2000, "2 000 h"], [5000, "5 000 h"], [10000, "10 000 h"]] },
+    ], maj, p), h("div", { class: "ligne" }, relancer), pl, g1, g2, note);
+  function maj() {
+    const { per, d } = K.simuler(s.mtbf, s.mttr, s.hor, s.seed), dth = K.dispo(s.mtbf, s.mttr), pannes = per.filter(x => x[2] === "Panne");
+    pl.replaceChildren(plaque("Disponibilité théorique", pc(dth)), plaque("Disponibilité observée", pc(d), (d >= dth ? "+" : "") + fr((d - dth) * 100, 1) + " point"), plaque("Pannes", String(pannes.length)));
+    const barres = etat => { const l = per.filter(x => x[2] === etat); return { type: "bar", orientation: "h", y: l.map(() => "Équipement"), x: l.map(x => x[1] - x[0]), base: l.map(x => x[0]), name: etat, marker: { color: etat === "Marche" ? tok("--ok") : tok("--bad") }, hovertemplate: etat + " : %{x:.1f} h<extra></extra>" }; };
+    plot(g1, [barres("Marche"), barres("Panne")], { height: 150, barmode: "overlay", hovermode: "closest", xaxis: { range: [0, s.hor], title: { text: "Temps (h)" } }, yaxis: { visible: false }, margin: { l: 10, t: 34 } });
+    const t = linspace(s.hor / 150, s.hor, 150), dis = t.map(ti => per.reduce((acc, [a, b, e]) => e === "Marche" && a < ti ? acc + Math.min(b, ti) - a : acc, 0) / ti * 100);
+    plot(g2, [{ x: t, y: dis, name: "Disponibilité observée", line: { color: tok("--blue"), width: 3 } }],
+      { height: 260, shapes: [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: dth * 100, y1: dth * 100, line: { color: tok("--accent"), dash: "dash", width: 2 } }],
+        annotations: [{ xref: "paper", x: 1, y: dth * 100, xanchor: "right", yanchor: "bottom", text: "Théorique " + pc(dth), showarrow: false, font: { color: tok("--accent-ink") } }],
+        yaxis: { title: { text: "Disponibilité (%)" } }, xaxis: { title: { text: "Temps d'observation (h)" } }, showlegend: false });
+    if (pannes.length) {
+      const mo = per.filter(x => x[2] === "Marche").reduce((a, x) => a + x[1] - x[0], 0) / pannes.length, ro = pannes.reduce((a, x) => a + x[1] - x[0], 0) / pannes.length;
+      note.textContent = `MTBF observé : ${fr(mo, 0)} h · MTTR observé : ${fr(ro, 1)} h. Sur une courte période, l'écart à la théorie peut être important : il faut un historique suffisant pour que les indicateurs soient représentatifs.`;
+    } else note.textContent = "Aucune panne sur la période : allongez la durée observée.";
+  }
+  maj();
+}
+
+function demoOptimisation(root, p) {
+  const s = { b: 3, e: 8000, cp: 500, cc: 5000 }, g = graph(320), pl = h("div", { class: "plaques" }), msg = h("div");
+  root.append(h("p", { class: "lead" }, "À partir de quelle périodicité le remplacement préventif devient-il rentable ? Le coût moyen par heure combine les remplacements préventifs (coût Cp) et les pannes (coût Cc)."),
+    controles(s, [
+      { k: "b", label: "β", min: 0.5, max: 5, step: 0.1, fmt: v => fr(v, 1) },
+      { k: "e", label: "η (h)", min: 1000, max: 20000, step: 500, fmt: v => fr(v, 0) },
+      { k: "cp", label: "Coût préventif Cp (€)", type: "nombre", min: 100, max: 100000, step: 100 },
+      { k: "cc", label: "Coût d'une panne Cc (€)", type: "nombre", min: 100, max: 500000, step: 500 },
+    ], maj, p), pl, g, msg);
+  function maj() {
+    const T = linspace(s.e * 0.05, s.e * 2.5, 160), c = T.map(x => K.coutPrev(x, s.b, s.e, s.cp, s.cc));
+    let i = 0; c.forEach((v, j) => { if (v < c[i]) i = j; });
+    const ccorr = s.cc / K.wMtbf(s.b, s.e), gain = (1 - c[i] / ccorr) * 100;
+    pl.replaceChildren(plaque("Périodicité optimale T*", fr(T[i], 0) + " h"), plaque("Coût à T*", fr(c[i], 3) + " €/h"), plaque("Gain contre 100 % correctif", fr(gain, 1) + " %"));
+    plot(g, [{ x: T, y: c, name: "Remplacement préventif à l'âge T", line: { color: tok("--blue"), width: 3 } },
+      { x: [T[i]], y: [c[i]], mode: "markers", marker: { size: 12, color: tok("--ok") }, name: "Optimum T*" }],
+    { height: 320, shapes: [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: ccorr, y1: ccorr, line: { color: tok("--bad"), dash: "dash" } }],
+      annotations: [{ xref: "paper", x: 1, y: ccorr, xanchor: "right", yanchor: "bottom", text: "100 % correctif", showarrow: false, font: { color: tok("--bad") } }],
+      xaxis: { title: { text: "Périodicité de remplacement T (h)" } }, yaxis: { title: { text: "Coût moyen (€/h)" }, range: [0, Math.max(ccorr * 2.2, c[i] * 1.5)] } });
+    msg.replaceChildren(s.b <= 1.05 || gain < 1
+      ? h("div", { class: "msg att" }, "Avec β ≤ 1 (pas d'usure) ou un faible écart entre Cc et Cp, le préventif systématique n'apporte rien : préférez la maintenance conditionnelle ou corrective.")
+      : h("div", { class: "msg ok" }, "Avec de l'usure (β > 1) et Cc bien supérieur à Cp, remplacer autour de T* minimise le coût global."));
+  }
+  maj();
+}
+
+function demoTRS(root, p) {
+  const s = { tr: 480, ar: 60, cy: 30, prod: 700, bonnes: 680 }, mes = h("div", { class: "grille" }), g = graph(320), msg = h("div");
+  const refP = {}, refB = {};
+  root.append(controles(s, [
+    { k: "tr", label: "Temps requis (min)", type: "nombre", min: 60, max: 1440, step: 10 },
+    { k: "ar", label: "Arrêts : pannes + réglages (min)", min: 0, max: 400, step: 5, fmt: v => fr(v, 0) },
+    { k: "cy", label: "Temps de cycle théorique (s)", type: "nombre", min: 1, max: 600, step: 1 },
+    { k: "prod", label: "Pièces produites", min: 0, max: 1000, step: 1, fmt: v => fr(v, 0), ref: refP },
+    { k: "bonnes", label: "Pièces bonnes", min: 0, max: 700, step: 1, fmt: v => fr(v, 0), ref: refB },
+  ], maj, p), mes, g, msg);
+  function borne(ref, max, cle) {
+    ref.input.max = Math.max(1, max);
+    if (s[cle] > max) { s[cle] = max; ref.input.value = max; }
+    ref.out.textContent = ref.fmt(s[cle]);
+  }
+  function maj() {
+    s.ar = Math.min(s.ar, s.tr - 10);
+    borne(refP, Math.floor((s.tr - s.ar) * 60 / s.cy), "prod");
+    borne(refB, s.prod, "bonnes");
+    const r = K.trs(s.tr, s.ar, s.cy, s.prod, s.bonnes);
+    mes.replaceChildren(mesure("Disponibilité", r.d, [0.8, 0.95]), mesure("Performance", r.p, [0.8, 0.95]), mesure("Qualité", r.q, [0.8, 0.95]), mesure("TRS", r.trs));
+    const pd = r.tr - r.tf, pp = r.tf - r.tn, pq = r.tn - r.tu;
+    plot(g, [{ type: "waterfall", x: ["Temps requis", "Arrêts", "Cadence", "Non-qualité", "Temps utile"], measure: ["absolute", "relative", "relative", "relative", "total"],
+      y: [r.tr, -pd, -pp, -pq, 0], text: [fr(r.tr, 0), "−" + fr(pd, 0), "−" + fr(pp, 0), "−" + fr(pq, 0), fr(r.tu, 0)], textposition: "outside",
+      decreasing: { marker: { color: tok("--bad") } }, totals: { marker: { color: tok("--ok") } }, increasing: { marker: { color: tok("--blue") } }, connector: { line: { color: tok("--muted"), dash: "dot" } } }],
+    { height: 320, hovermode: "closest", showlegend: false, yaxis: { title: { text: "Minutes" }, range: [0, r.tr * 1.15] }, title: { text: "Décomposition des temps", font: { size: 13 } } });
+    const pertes = { Disponibilité: 1 - r.d, Performance: 1 - r.p, Qualité: 1 - r.q }, pire = Object.keys(pertes).reduce((a, b) => pertes[b] > pertes[a] ? b : a);
+    const conseil = { Disponibilité: "Réduire les pannes (préventif) et les temps de changement de série (SMED).", Performance: "Traquer les micro-arrêts et les ralentissements de cadence.", Qualité: "Analyser les causes de rebuts (Ishikawa, 5 pourquoi)." }[pire];
+    msg.replaceChildren(h("div", { class: "msg info" }, h("b", null, "Levier prioritaire : " + pire), ` (perte de ${fr(pertes[pire] * 100, 1)} %). ${conseil}`));
+  }
+  maj();
+}
+
+function demoPareto(root, p) {
+  const lignes = [["Bourrage convoyeur", 420], ["Capteur photoélectrique", 310], ["Fuite pneumatique", 120], ["Variateur en défaut", 85], ["Courroie", 60], ["Réglage étiqueteuse", 40], ["Lubrification", 25], ["Autres", 15]];
+  const tab = h("div", { class: "pile" }), g = graph(340), msg = h("div");
+  root.append(h("p", { class: "lead" }, "Modifiez les temps d'arrêt : le diagramme et les classes ABC se mettent à jour."), tab, g, msg);
+  lignes.forEach(([c, v], i) => {
+    const id = `${p}-v${i}`, inp = h("input", { id, type: "number", inputmode: "numeric", min: 0, max: 100000, value: v });
+    inp.addEventListener("input", () => { lignes[i][1] = Math.max(0, parseFloat(inp.value) || 0); maj(); });
+    tab.append(h("label", { class: "ctl", for: id, style: "flex-direction:row;align-items:center;gap:10px" }, h("span", { style: "flex:1;min-width:0" }, c), h("span", { style: "width:110px;flex:none" }, inp)));
+  });
+  tab.append(h("p", { class: "note" }, "Temps d'arrêt en minutes sur le mois."));
+  function maj() {
+    const l = K.pareto(Object.fromEntries(lignes.filter(x => x[1] > 0)));
+    if (!l.length) { msg.replaceChildren(h("div", { class: "msg att" }, "Saisissez au moins un temps positif.")); return; }
+    const cc = { A: tok("--bad"), B: tok("--warn"), C: tok("--ok") };
+    plot(g, [{ type: "bar", x: l.map(x => x.cause), y: l.map(x => x.v), marker: { color: l.map(x => cc[x.classe]) }, text: l.map(x => x.classe), textposition: "inside", name: "Arrêt (min)" },
+      { x: l.map(x => x.cause), y: l.map(x => x.cumul * 100), yaxis: "y2", mode: "lines+markers", line: { color: tok("--blue"), width: 3 }, name: "% cumulé" }],
+    { height: 340, margin: { b: 90 }, xaxis: { tickangle: -35 }, yaxis: { title: { text: "Minutes" } },
+      yaxis2: { overlaying: "y", side: "right", range: [0, 105], ticksuffix: " %", showgrid: false },
+      shapes: [{ type: "line", xref: "paper", x0: 0, x1: 1, yref: "y2", y0: 80, y1: 80, line: { color: tok("--muted"), dash: "dash" } }] });
+    const a = l.filter(x => x.classe === "A").map(x => x.cause);
+    msg.replaceChildren(h("div", { class: "msg ok" }, h("b", null, `Classe A (${a.length} causes sur ${l.length}) : `), a.join(", ") + ". À traiter en priorité."));
+  }
+  maj();
+}
+
+function demoAmdec(root, p) {
+  const s = { seuil: 12 };
+  const modes = [["Garniture mécanique", "Fuite", 3, 3, 2], ["Roulement palier", "Grippage", 2, 4, 3], ["Accouplement", "Usure des élastomères", 2, 2, 2], ["Roue", "Érosion / cavitation", 1, 3, 3], ["Moteur", "Défaut d'isolement", 1, 4, 2]];
+  const tab = h("div", { class: "table-wrap" }), g = graph(340);
+  root.append(h("p", { class: "lead" }, "AMDEC d'une pompe centrifuge. Modifiez les notes F, G et D (de 1 à 4) : la criticité C = F × G × D est recalculée."),
+    controles(s, [{ k: "seuil", label: "Seuil de criticité", min: 4, max: 32, step: 1, fmt: v => fr(v, 0) }], maj, p), tab, g);
+  function note(i, j) {
+    const sel = h("select", { "aria-label": ["F", "G", "D"][j - 2] + " — " + modes[i][0], style: "min-height:36px;padding:4px 6px;width:auto" }, [1, 2, 3, 4].map(v => h("option", { value: v, selected: v === modes[i][j] || null }, String(v))));
+    sel.addEventListener("change", () => { modes[i][j] = +sel.value; maj(); });
+    return sel;
+  }
+  function maj() {
+    const lignes = modes.map((m, i) => ({ i, comp: m[0], mode: m[1], F: m[2], G: m[3], D: m[4], C: m[2] * m[3] * m[4] })).sort((a, b) => b.C - a.C);
+    tab.replaceChildren(h("table", { class: "t" }, h("thead", null, h("tr", null, h("th", null, "Composant / mode"), h("th", null, "F"), h("th", null, "G"), h("th", null, "D"), h("th", { class: "num" }, "C"), h("th", null, "Décision"))),
+      h("tbody", null, lignes.map(l => h("tr", null, h("td", null, h("b", null, l.comp), h("br"), l.mode), h("td", null, note(l.i, 2)), h("td", null, note(l.i, 3)), h("td", null, note(l.i, 4)),
+        h("td", { class: "num" }, h("b", null, String(l.C))), h("td", null, h("span", { class: "badge" + (l.C < s.seuil ? " ok" : ""), style: l.C >= s.seuil ? `background:var(--bad-bg);color:var(--bad)` : "" }, K.niveau(l.C, s.seuil).split(" — ")[0])))))));
+    const z = [1, 2, 3, 4].map(gv => [1, 2, 3, 4].map(f => f * gv));
+    plot(g, [{ type: "heatmap", z, x: ["F1", "F2", "F3", "F4"], y: ["G1", "G2", "G3", "G4"], colorscale: [[0, "rgba(29,138,76,0.35)"], [0.5, "rgba(227,164,0,0.40)"], [1, "rgba(195,54,43,0.50)"]], showscale: false, hoverinfo: "skip" },
+      { x: lignes.map(l => "F" + l.F), y: lignes.map(l => "G" + l.G), mode: "markers+text", text: lignes.map(l => l.comp.split(" ")[0]), textposition: "top center",
+        marker: { size: lignes.map(l => 12 + l.C / 2), color: tok("--blue"), line: { color: tok("--surface"), width: 2 } }, hovertemplate: lignes.map(l => `${l.comp} : C = ${l.C}<extra></extra>`) }],
+    { height: 340, showlegend: false, hovermode: "closest", xaxis: { title: { text: "Fréquence" } }, yaxis: { title: { text: "Gravité" } }, title: { text: "Matrice de criticité (taille ∝ C)", font: { size: 13 } } });
+  }
+  maj();
+}
+
+function zonesIso(v, cle) {
+  const [ab, bc, cd] = K.ISO[cle], vmax = Math.max(cd * 1.6, v * 1.15), w = x => (x / vmax * 100) + "%";
+  return h("div", { class: "pile", style: "gap:4px" },
+    h("div", { class: "iso", role: "img", "aria-label": `Vitesse efficace ${fr(v)} mm/s, zone ${K.zone(v, cle)}` },
+      h("div", { class: "z-A", style: `width:${w(ab)}` }, "A"), h("div", { class: "z-B", style: `width:${w(bc - ab)}` }, "B"),
+      h("div", { class: "z-C", style: `width:${w(cd - bc)}` }, "C"), h("div", { class: "z-D", style: "flex:1" }, "D"),
+      h("span", { class: "curseur", style: `left:calc(${w(v)} - 1px)` })),
+    h("div", { class: "iso-ech" }, h("span", null, "0"), h("span", null, `${fr(ab)} · ${fr(bc)} · ${fr(cd)} mm/s`), h("span", null, fr(vmax, 1))));
+}
+function graphesVibration(cont, s, fr_, roul, fmax, env) {
+  const { f, a } = spectre(s, FS), n = Math.min(s.length, Math.floor(FS * Math.max(4 / fr_, 0.1)));
+  const gt = graph(220), gs = graph(260);
+  cont.replaceChildren(h("h3", null, "Signal temporel"), gt, h("h3", null, "Spectre FFT"), gs);
+  const t = Array.from({ length: n }, (_, i) => i / FS * 1000);
+  plot(gt, [{ x: t, y: Array.from(s.subarray(0, n)), line: { color: tok("--blue"), width: 1.4 }, name: "v(t)" }],
+    { height: 220, showlegend: false, xaxis: { title: { text: "Temps (ms)" } }, yaxis: { title: { text: "Vitesse (mm/s)" } }, margin: { t: 10 } });
+  const idx = f.findIndex(x => x > fmax), fi = f.slice(0, idx < 0 ? f.length : idx), ai = a.slice(0, fi.length);
+  const marques = [1, 2, 3].filter(m => m * fr_ <= fmax);
+  plot(gs, [{ x: fi, y: ai, fill: "tozeroy", line: { color: tok("--accent"), width: 1.3 }, name: "Amplitude" }],
+    { height: 260, showlegend: false, margin: { t: 10 }, xaxis: { title: { text: "Fréquence (Hz)" } }, yaxis: { title: { text: "Amplitude crête (mm/s)" } },
+      shapes: marques.map(m => vline(m * fr_, tok("--muted"))), annotations: marques.map(m => annot(m * fr_, m + "×", tok("--muted"))) });
+  if (env) {
+    const ge = graph(240), e = enveloppeBande(s, FS, 1000, 4000), sp = spectre(e, FS), k = sp.f.findIndex(x => x > 400);
+    const bp = [1, 2, 3, 4].filter(m => m * roul.bpfo <= 400);
+    cont.append(h("h3", null, "Spectre d'enveloppe (démodulation 1 à 4 kHz)"), ge);
+    plot(ge, [{ x: sp.f.slice(0, k), y: sp.a.slice(0, k), fill: "tozeroy", line: { color: tok("--violet"), width: 1.3 }, name: "Enveloppe" }],
+      { height: 240, showlegend: false, margin: { t: 10 }, xaxis: { title: { text: "Fréquence (Hz)" } }, yaxis: { title: { text: "Enveloppe" } },
+        shapes: bp.map(m => vline(m * roul.bpfo, tok("--bad"))), annotations: bp.map(m => annot(m * roul.bpfo, m === 1 ? "BPFO" : m + "×BPFO", tok("--bad"))) });
+  }
+}
+function demoVibrations(root, p) {
+  const s = { vit: 1500, grp: "Groupe 2 (15–300 kW)", sup: "Rigide", balourd: 2, desalignement: 0, desserrage: 0, roulement_be: 0, engrenage: 0, electrique: 0, bruit: 0.1, env: false, fmax: 1000 };
+  const pl = h("div", { class: "plaques" }), iso = h("div"), zt = h("p", { class: "note" }), graphes = h("div", { class: "pile" });
+  root.append(h("p", { class: "lead" }, "Ajoutez des défauts à une machine tournante et observez le signal, le spectre FFT et la sévérité selon l'ISO 10816-3."),
+    controles(s, [
+      { k: "vit", label: "Vitesse de rotation (tr/min)", min: 600, max: 3600, step: 30, fmt: v => fr(v, 0) },
+      { k: "grp", label: "Classe de machine", type: "select", options: [["Groupe 2 (15–300 kW)", "Groupe 2 (15 à 300 kW)"], ["Groupe 1 (300 kW–50 MW)", "Groupe 1 (300 kW à 50 MW)"]] },
+      { k: "sup", label: "Support", type: "select", options: [["Rigide", "Rigide"], ["Souple", "Souple"]] },
+    ], maj, p),
+    h("h3", null, "Amplitude des défauts (mm/s crête)"),
+    controles(s, [...Object.entries(DEFAUTS).map(([k, l]) => ({ k, label: l, min: 0, max: 6, step: 0.1, fmt: v => fr(v, 1) })),
+      { k: "bruit", label: "Bruit de fond", min: 0, max: 1, step: 0.05, fmt: v => fr(v, 2) }], maj, p + "d"),
+    pl, iso, zt,
+    controles(s, [{ k: "fmax", label: "Fréquence maximale affichée", type: "select", num: true, options: [[200, "200 Hz"], [500, "500 Hz"], [1000, "1 000 Hz"], [2000, "2 000 Hz"], [4000, "4 000 Hz"]] },
+      { k: "env", label: "Afficher le spectre d'enveloppe (défauts de roulement)", type: "bascule" }], maj, p + "a"),
+    graphes, h("details", { class: "cas" }, h("summary", null, "Aide à la lecture du spectre"), h("div", { id: p + "-aide" })));
+  function maj() {
+    const { s: sig, fr: fr_, roul } = signalMachine(s.vit, s, s.bruit, 7);
+    const v = rmsBande(sig, FS, 10, 1000), cle = s.grp + "|" + s.sup, z = K.zone(v, cle);
+    pl.replaceChildren(plaque("Fréquence de rotation", fr(fr_) + " Hz"), plaque("Vitesse efficace", fr(v) + " mm/s", "10 à 1 000 Hz"), plaque("Zone ISO 10816-3", z), plaque("BPFO du roulement", fr(roul.bpfo, 1) + " Hz"));
+    iso.replaceChildren(zonesIso(v, cle));
+    zt.textContent = "Zone " + z + " : " + K.ZONES[z] + ".";
+    graphesVibration(graphes, sig, fr_, roul, s.fmax, s.env);
+    const aide = $("#" + p + "-aide");
+    if (aide) aide.innerHTML = md(`- **1× = ${fr(fr_)} Hz** : balourd (et composante du désalignement)
+- **2× = ${fr(2 * fr_)} Hz** : désalignement
+- **Harmoniques 1× à 8×** et **½×** : jeu, desserrage
+- **GMF = 23 × fr = ${fr(23 * fr_)} Hz** avec bandes latérales à ± ${fr(fr_)} Hz : engrènement (pignon de 23 dents)
+- **100 Hz** : défaut électrique (2 × fréquence réseau de 50 Hz)
+- **Résonance vers 2,4 kHz** modulée à **BPFO = ${fr(roul.bpfo, 1)} Hz** : roulement (visible dans l'enveloppe)`);
+  }
+  maj();
+}
+
+function demoPF(root, p) {
+  const s = { tech: "Analyse vibratoire", per: 6 }, g = graph(340), msg = h("div");
+  const DET = { "Ultrasons": 14, "Analyse vibratoire": 17, "Analyse d'huile": 22, "Bruit audible": 30, "Échauffement": 33 };
+  root.append(h("p", { class: "lead" }, "L'état d'un roulement se dégrade. Chaque technique détecte le défaut à un stade différent. Réglez la périodicité d'inspection : le défaut sera-t-il détecté avant la défaillance F ?"),
+    controles(s, [{ k: "tech", label: "Technique de surveillance", type: "select", options: Object.keys(DET).map(x => [x, x]) },
+      { k: "per", label: "Périodicité d'inspection (semaines)", min: 1, max: 26, step: 1, fmt: v => fr(v, 0) }], maj, p), g, msg);
+  function maj() {
+    const t = linspace(0, 40, 300), deb = 8, F = 36, et = x => x < deb ? 100 : 100 - 85 * Math.pow((x - deb) / (F - deb), 2.2);
+    const tP = DET[s.tech], insp = []; for (let x = 0; x < 40; x += s.per) insp.push(x);
+    const pts = Object.entries(DET);
+    plot(g, [{ x: t, y: t.map(et), line: { color: tok("--blue"), width: 3 }, name: "État" },
+      { x: pts.map(x => x[1]), y: pts.map(x => et(x[1])), mode: "markers+text", text: pts.map(x => x[0]), textposition: "middle left", textfont: { size: 10 },
+        marker: { size: pts.map(x => x[0] === s.tech ? 13 : 8), color: pts.map(x => x[0] === s.tech ? tok("--accent") : tok("--muted")) } }],
+    { height: 340, showlegend: false, hovermode: "closest", xaxis: { title: { text: "Temps (semaines)" }, range: [0, 40] }, yaxis: { title: { text: "État (% de la santé initiale)" }, range: [0, 105] },
+      shapes: [{ type: "rect", x0: tP, x1: F, y0: 0, y1: 1, yref: "paper", fillcolor: "rgba(227,164,0,0.15)", line: { width: 0 }, layer: "below" }, vline(F, tok("--bad"), "solid"), ...insp.map(x => ({ ...vline(x, tok("--ok")), opacity: 0.6 }))],
+      annotations: [annot(F, "F", tok("--bad")), { x: (tP + F) / 2, y: 0.04, yref: "paper", text: "Intervalle P-F", showarrow: false, font: { size: 11, color: tok("--accent-ink") } }] });
+    const det = insp.filter(x => x >= tP && x < F), pf = F - tP;
+    msg.replaceChildren(det.length
+      ? h("div", { class: "msg ok" }, `Défaut détecté à la semaine ${det[0]} : il reste ${F - det[0]} semaines pour planifier l'intervention (intervalle P-F de ${pf} semaines).`)
+      : h("div", { class: "msg ko" }, `Aucune inspection ne tombe dans l'intervalle P-F (${pf} semaines) : la panne survient sans avoir été détectée. Réduisez la périodicité ou choisissez une technique plus précoce.`),
+    h("p", { class: "note", style: "margin-top:8px" }, "Lignes vertes : dates d'inspection. Règle pratique : périodicité inférieure ou égale à la moitié de l'intervalle P-F."));
+  }
+  maj();
+}
+
+function demoRoulement(root, p) {
+  const s = { typ: "billes", C: 33.2, P: 5, n: 1500 }, pl = h("div", { class: "plaques" }), g = graph(300);
+  root.append(controles(s, [
+    { k: "typ", label: "Type de roulement", type: "select", options: [["billes", "À billes (p = 3)"], ["rouleaux", "À rouleaux (p = 10/3)"]] },
+    { k: "C", label: "C : charge dynamique de base (kN)", type: "nombre", min: 1, max: 1000, step: 0.1 },
+    { k: "P", label: "P : charge équivalente (kN)", type: "nombre", min: 0.1, max: 1000, step: 0.1 },
+    { k: "n", label: "Vitesse (tr/min)", type: "nombre", min: 10, max: 30000, step: 10 },
+  ], maj, p), pl, g, h("p", { class: "note" }, "Échelle logarithmique : une petite variation de charge a un effet très important sur la durée de vie."));
+  function maj() {
+    const l10 = K.L10(s.C, s.P, s.typ), l10h = K.L10h(s.C, s.P, s.n, s.typ);
+    pl.replaceChildren(plaque("L10", fr(l10, 1), "millions de tours"), plaque("L10h", fr(l10h, 0) + " h"), plaque("En service continu", fr(l10h / 8760, 1) + " ans"));
+    const r = linspace(1, 12, 120);
+    plot(g, [["billes", tok("--blue")], ["rouleaux", tok("--accent")]].map(([typ, c]) => ({ x: r, y: r.map(x => K.L10h(x, 1, s.n, typ)), name: "À " + typ, line: { color: c, width: 3 } })),
+      { height: 300, yaxis: { type: "log", title: { text: "L10h (h)" } }, xaxis: { title: { text: "Rapport C/P" } }, shapes: [vline(s.C / s.P, tok("--muted"))], annotations: [annot(s.C / s.P, "C/P = " + fr(s.C / s.P, 1), tok("--muted"))] });
+  }
+  maj();
+}
+
+function demoMoteur(root, p) {
+  const s = { f: 50, poles: 4, gl: 3.5, U: 400, I: 21, cos: 0.85, eta: 0.9 }, pl = h("div", { class: "plaques" }), g = graph(300);
+  root.append(controles(s, [
+    { k: "f", label: "Fréquence du réseau", type: "select", num: true, options: [[50, "50 Hz"], [60, "60 Hz"]] },
+    { k: "poles", label: "Nombre de pôles", type: "select", num: true, options: [[2, "2 pôles (p = 1)"], [4, "4 pôles (p = 2)"], [6, "6 pôles (p = 3)"], [8, "8 pôles (p = 4)"]] },
+    { k: "gl", label: "Glissement nominal (%)", min: 1, max: 8, step: 0.1, fmt: v => fr(v, 1) + " %" },
+    { k: "U", label: "Tension U (V)", type: "nombre", min: 100, max: 1000, step: 10 },
+    { k: "I", label: "Intensité I (A)", type: "nombre", min: 0.5, max: 1000, step: 0.5 },
+    { k: "cos", label: "cos φ", min: 0.5, max: 1, step: 0.01, fmt: v => fr(v, 2) },
+    { k: "eta", label: "Rendement η", min: 0.5, max: 1, step: 0.01, fmt: v => fr(v * 100, 0) + " %" },
+  ], maj, p), pl, g);
+  function maj() {
+    const ns = K.ns(s.f, s.poles / 2), n = Math.round(ns * (1 - s.gl / 100)), pa = K.Pa(s.U, s.I, s.cos), pu = pa * s.eta, cu = K.couple(pu, n);
+    pl.replaceChildren(plaque("Vitesse de synchronisme", fr(ns, 0) + " tr/min"), plaque("Vitesse nominale", fr(n, 0) + " tr/min"),
+      plaque("Puissance absorbée", fr(pa / 1000, 2) + " kW"), plaque("Puissance utile", fr(pu / 1000, 2) + " kW"), plaque("Couple utile", fr(cu, 1) + " N·m"));
+    const gn = K.gliss(ns, n), cmax = 2.5 * cu, a = cmax / cu, gc = gn * (a + Math.sqrt(a * a - 1)), gg = linspace(1e-4, 1, 300);
+    plot(g, [{ x: gg.map(x => ns * (1 - x)), y: gg.map(x => K.kloss(x, cmax, gc)), line: { color: tok("--blue"), width: 3 }, name: "Couple moteur" },
+      { x: [n], y: [cu], mode: "markers+text", text: ["Nominal"], textposition: "bottom left", marker: { size: 11, color: tok("--accent") }, name: "Point nominal" },
+      { x: [ns * (1 - gc)], y: [cmax], mode: "markers+text", text: ["Couple maximal"], textposition: "top center", marker: { size: 10, color: tok("--bad") }, name: "Cmax" }],
+    { height: 300, showlegend: false, xaxis: { title: { text: "Vitesse (tr/min)" } }, yaxis: { title: { text: "Couple (N·m)" } }, title: { text: "Caractéristique couple-vitesse (modèle de Kloss)", font: { size: 13 } } });
+  }
+  maj();
+}
+
+function demoVerin(root, p) {
+  const s = { D: 63, d: 32, p: 100, Q: 20, pos: 80 }, sch = h("div", { class: "verin" }), pl = h("div", { class: "plaques" }), note = h("p", { class: "note" }), err = h("div");
+  root.append(controles(s, [
+    { k: "D", label: "Diamètre du piston D (mm)", type: "select", num: true, options: [25, 32, 40, 50, 63, 80, 100, 125, 160].map(v => [v, v + " mm"]) },
+    { k: "d", label: "Diamètre de la tige d (mm)", type: "select", num: true, options: [10, 12, 16, 20, 25, 32, 40, 50, 63, 70, 90].map(v => [v, v + " mm"]) },
+    { k: "p", label: "Pression (bar)", min: 1, max: 350, step: 1, fmt: v => fr(v, 0) + " bar" },
+    { k: "Q", label: "Débit (L/min)", min: 1, max: 200, step: 1, fmt: v => fr(v, 0) + " L/min" },
+    { k: "pos", label: "Position du piston (mm)", min: 0, max: 200, step: 1, fmt: v => fr(v, 0) + " mm" },
+  ], maj, p), err, sch, pl, note);
+  function maj() {
+    if (s.d >= s.D) { err.replaceChildren(h("div", { class: "msg ko" }, "Le diamètre de tige doit être inférieur au diamètre du piston.")); sch.replaceChildren(); pl.replaceChildren(); note.textContent = ""; return; }
+    err.replaceChildren();
+    const L = 240, r = Math.min(s.D, 160) / 2 * 0.55 + 14, tr = Math.max(4, s.d / s.D * r), xp = 14 + s.pos, W = 2 * L + 30, H = 2 * r + 40, cy = H / 2;
+    sch.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schéma en coupe d'un vérin double effet">
+      <rect x="4" y="${cy - r - 6}" width="${L}" height="${2 * r + 12}" rx="4" fill="var(--sunk)" stroke="var(--muted)" stroke-width="2"/>
+      <rect x="8" y="${cy - r}" width="${xp - 8}" height="${2 * r}" fill="var(--blue)" opacity="0.35"/>
+      <rect x="${xp + 14}" y="${cy - r}" width="${L - xp - 18}" height="${2 * r}" fill="var(--accent)" opacity="0.25"/>
+      <rect x="${xp}" y="${cy - r}" width="14" height="${2 * r}" fill="var(--muted)"/>
+      <rect x="${xp + 14}" y="${cy - tr}" width="${L}" height="${2 * tr}" fill="var(--muted)" opacity="0.7"/>
+      <text x="${Math.max(10, xp / 2 - 20)}" y="${cy + 4}" font-size="12" fill="var(--fg)">Fond</text>
+      <text x="${xp + 22}" y="${cy - r + 16}" font-size="12" fill="var(--fg)">Chambre côté tige</text>
+    </svg>`;
+    const fs_ = K.forceVerin(s.p, s.D), fr_ = K.forceVerin(s.p, s.D, s.d, false), vs = K.vitVerin(s.Q, s.D), vr = K.vitVerin(s.Q, s.D, s.d, false);
+    pl.replaceChildren(plaque("Force en sortie", fr(fs_ / 1000, 2) + " kN"), plaque("Force en rentrée", fr(fr_ / 1000, 2) + " kN", fr((fr_ / fs_ - 1) * 100, 0) + " %"),
+      plaque("Vitesse de sortie", fr(vs * 1000, 1) + " mm/s"), plaque("Vitesse de rentrée", fr(vr * 1000, 1) + " mm/s", "+" + fr((vr / vs - 1) * 100, 0) + " %"));
+    note.textContent = `Masse soulevable en sortie : environ ${fr(fs_ / 9.81, 0)} kg · puissance hydraulique : ${fr(K.pHyd(s.p, s.Q) / 1000, 2)} kW · temps de sortie sur 200 mm : ${fr(0.2 / vs, 2)} s.`;
+  }
+  maj();
+}
+
+/* ===================================================================== Exercices (générateurs) */
+const GEN = {
+  "Historique de pannes : MTBF, MTTR, D"(r) {
+    const per = r.choice([500, 600, 720, 800]), n = r.int(4, 7), du = Array.from({ length: n }, () => r.choice([1, 1.5, 2, 2.5, 3, 4, 5, 6]));
+    const causes = ["Rupture courroie", "Fuite joint", "Capteur HS", "Bourrage", "Roulement", "Défaut variateur", "Vérin bloqué", "Fusible"];
+    const jours = r.sample(Array.from({ length: Math.floor(per / 24) - 1 }, (_, i) => i + 1), n).sort((a, b) => a - b);
+    const tot = du.reduce((a, b) => a + b, 0), tbf = per - tot, mttr = tot / n, mtbf = tbf / n, d = mtbf / (mtbf + mttr) * 100;
+    return { module: "fmd", titre: "Historique de pannes d'un convoyeur",
+      enonce: `Un convoyeur devait fonctionner **${per} h** sur la période. L'historique de la GMAO indique les ${n} pannes suivantes (temps d'arrêt = temps de réparation). Calculez les indicateurs FMD.`,
+      tableau: [["Jour", "Cause", "Arrêt (h)"], ...jours.map((j, i) => [j, causes[i % causes.length], fr(du[i], 1)])],
+      questions: [{ label: "MTTR", rep: mttr, unite: "h", tol: 0.02 }, { label: "MTBF", rep: mtbf, unite: "h", tol: 0.02 }, { label: "Disponibilité intrinsèque", rep: d, unite: "%", tol: 0.002 }],
+      correction: `1. Temps total de réparation : ${du.map(x => fr(x, 1)).join(" + ")} = **${fr(tot, 1)} h**\n2. MTTR = ${fr(tot, 1)} / ${n} = **${fr(mttr)} h**\n3. Temps de bon fonctionnement = ${per} − ${fr(tot, 1)} = ${fr(tbf, 1)} h, donc MTBF = ${fr(tbf, 1)} / ${n} = **${fr(mtbf)} h**\n4. Dᵢ = ${fr(mtbf)} / (${fr(mtbf)} + ${fr(mttr)}) = **${fr(d)} %**` };
+  },
+  "Loi de Weibull : R(t), MTBF"(r) {
+    const b = r.choice([0.7, 1, 1.5, 2, 2.5, 3]), e = r.choice([2000, 5000, 8000, 12000]), t = Math.round(e * r.choice([0.25, 0.5, 0.75, 1])), G = K.gamma(1 + 1 / b);
+    const R = K.wR(t, b, e) * 100, m = e * G;
+    return { module: "fmd", titre: "Fiabilité d'un réducteur (loi de Weibull)",
+      enonce: `L'historique d'un parc de réducteurs suit une loi de Weibull de paramètres **β = ${fr(b, 1)}**, **η = ${fr(e, 0)} h**, **γ = 0**. Calculez la fiabilité à **t = ${fr(t, 0)} h** et le MTBF.\n\n*Valeur utile :* Γ(1 + 1/β) = ${fr(G, 4)}`,
+      questions: [{ label: `R(${fr(t, 0)} h)`, rep: R, unite: "%", tol: 0.01 }, { label: "MTBF", rep: m, unite: "h", tol: 0.01 }],
+      correction: `- R(t) = exp[−(t/η)^β] = exp[−(${t}/${e})^${fr(b, 1)}] = exp(−${fr(Math.pow(t / e, b), 4)}) = **${fr(R)} %**\n- MTBF = η × Γ(1 + 1/β) = ${fr(e, 0)} × ${fr(G, 4)} = **${fr(m, 0)} h**\n- Interprétation : β = ${fr(b, 1)}, phase de ${K.phase(b)}.` };
+  },
+  "Calcul du TRS"(r) {
+    const tr = r.choice([420, 450, 480]), ar = r.int(20, 90), cy = r.choice([20, 24, 30, 36, 40]), tf = tr - ar;
+    const prod = Math.floor(tf * 60 / cy * r.uniform(0.75, 0.95)), bonnes = prod - r.int(5, Math.max(6, Math.floor(prod / 15))), x = K.trs(tr, ar, cy, prod, bonnes);
+    return { module: "trs", titre: "TRS d'une presse d'emboutissage",
+      enonce: `Sur une équipe, le temps requis est de **${tr} min**. La presse a subi **${ar} min** d'arrêts (pannes et réglages). Le temps de cycle théorique est de **${cy} s**. Elle a produit **${prod} pièces**, dont **${bonnes} bonnes**.`,
+      questions: [{ label: "Disponibilité opérationnelle Do", rep: x.d * 100, unite: "%", tol: 0.005 }, { label: "Taux de performance Tp", rep: x.p * 100, unite: "%", tol: 0.005 },
+        { label: "Taux de qualité Tq", rep: x.q * 100, unite: "%", tol: 0.005 }, { label: "TRS", rep: x.trs * 100, unite: "%", tol: 0.01 }],
+      correction: `- Tf = ${tr} − ${ar} = ${tf} min, donc **Do = ${tf} / ${tr} = ${fr(x.d * 100)} %**\n- Tn = ${prod} × ${cy} / 60 = ${fr(x.tn)} min, donc **Tp = ${fr(x.tn)} / ${tf} = ${fr(x.p * 100)} %**\n- **Tq = ${bonnes} / ${prod} = ${fr(x.q * 100)} %**\n- **TRS = Do × Tp × Tq = ${fr(x.trs * 100)} %** (vérification : Tu / Tr = ${fr(x.tu)} / ${tr})` };
+  },
+  "Exploitation d'une AMDEC"(r) {
+    const modes = r.sample(["Usure des garnitures de frein", "Rupture de la chaîne", "Grippage du roulement", "Fuite au joint de vérin", "Défaillance du capteur de position", "Desserrage de la poulie"], 4);
+    const l = modes.map(m => ({ m, F: r.int(1, 5), G: r.int(1, 5), D: r.int(1, 5) })); l.forEach(x => x.C = x.F * x.G * x.D);
+    const max = Math.max(...l.map(x => x.C)), nb = l.filter(x => x.C >= 12).length, som = l.reduce((a, x) => a + x.C, 0);
+    return { module: "amdec", titre: "Exploitation d'une AMDEC machine", enonce: "Voici un extrait d'AMDEC (notes de 1 à 4). Le seuil d'action est **C ≥ 12**.",
+      tableau: [["Mode de défaillance", "F", "G", "D"], ...l.map(x => [x.m, x.F, x.G, x.D])],
+      questions: [{ label: "Criticité la plus élevée", rep: max, unite: "", tol: 0 }, { label: "Nombre de modes nécessitant une action", rep: nb, unite: "", tol: 0 }, { label: "Somme des criticités", rep: som, unite: "", tol: 0 }],
+      correction: l.map(x => `- ${x.m} : C = ${x.F} × ${x.G} × ${x.D} = **${x.C}**${x.C >= 12 ? " → action" : ""}`).join("\n") + `\n\nCriticité maximale : **${max}** · modes à traiter : **${nb}** · somme : **${som}**` };
+  },
+  "Analyse de Pareto (ABC)"(r) {
+    const causes = ["Bourrages", "Capteurs", "Pneumatique", "Électrique", "Mécanique", "Réglages", "Lubrification", "Divers"];
+    const v = causes.map(() => r.int(5, 40)).sort((a, b) => b - a); v[0] *= 4; v[1] *= 3;
+    const data = {}, vals = r.shuffle(v); causes.forEach((c, i) => { data[c] = vals[i]; });
+    const l = K.pareto(data), nbA = l.filter(x => x.classe === "A").length, tot = Object.values(data).reduce((a, b) => a + b, 0);
+    return { module: "analyse_pannes", titre: "Analyse de Pareto des arrêts d'une ligne",
+      enonce: "Les temps d'arrêt cumulés d'une ligne d'embouteillage sur un mois sont les suivants. Réalisez l'analyse ABC (A jusqu'à 80 % du cumul, B jusqu'à 95 %). *Règle : un élément est en classe A si le cumul **avant** lui est inférieur à 80 %.*",
+      tableau: [["Famille de panne", "Arrêt (min)"], ...causes.map(c => [c, data[c]])],
+      questions: [{ label: "Temps d'arrêt total", rep: tot, unite: "min", tol: 0 }, { label: "% cumulé des 2 premières familles", rep: l[1].cumul * 100, unite: "%", tol: 0.01 }, { label: "Nombre de familles en classe A", rep: nbA, unite: "", tol: 0 }],
+      correction: "| Rang | Famille | Arrêt | % | % cumulé | Classe |\n|---|---|---|---|---|---|\n" + l.map((x, i) => `| ${i + 1} | ${x.cause} | ${x.v} | ${fr(x.part * 100, 1)} | ${fr(x.cumul * 100, 1)} | **${x.classe}** |`).join("\n") };
+  },
+  "Fréquences de défaut de roulement"(r) {
+    const N = r.choice([1480, 1490, 2950, 2960, 985]), nb = r.choice([8, 9, 10]), d = r.choice([7.94, 9.53, 12.7]), D = Math.round(d * r.uniform(4.2, 5.2) * 10) / 10, f = N / 60, ro = K.roul(f, nb, d, D);
+    return { module: "vibrations", titre: "Fréquences caractéristiques d'un roulement",
+      enonce: `Un ventilateur tourne à **${N} tr/min**. Son roulement côté accouplement possède **${nb} billes** de diamètre **d = ${fr(d)} mm** sur un diamètre primitif **D = ${fr(D, 1)} mm** (angle de contact nul). Calculez les fréquences à rechercher dans le spectre.`,
+      questions: [{ label: "Fréquence de rotation fr", rep: f, unite: "Hz", tol: 0.01 }, { label: "BPFO (bague extérieure)", rep: ro.bpfo, unite: "Hz", tol: 0.02 }, { label: "BPFI (bague intérieure)", rep: ro.bpfi, unite: "Hz", tol: 0.02 }],
+      correction: `- fr = ${N} / 60 = **${fr(f)} Hz** ; rapport d/D = ${fr(d / D, 4)}\n- BPFO = (n/2) × fr × (1 − d/D) = ${fr(nb / 2, 1)} × ${fr(f)} × ${fr(1 - d / D, 4)} = **${fr(ro.bpfo)} Hz**\n- BPFI = (n/2) × fr × (1 + d/D) = ${fr(nb / 2, 1)} × ${fr(f)} × ${fr(1 + d / D, 4)} = **${fr(ro.bpfi)} Hz**\n- Vérification rapide : BPFO + BPFI = n × fr = ${fr(nb * f)} Hz.` };
+  },
+  "Durée de vie L10 d'un roulement"(r) {
+    const typ = r.choice(["billes", "rouleaux"]), C = r.choice([14, 19.5, 25.5, 33.2, 46.2, 62]), P = Math.round(C / r.uniform(3, 9) * 10) / 10, n = r.choice([960, 1450, 2900]);
+    const l10 = K.L10(C, P, typ), l10h = K.L10h(C, P, n, typ), pt = typ === "billes" ? "3" : "10/3";
+    return { module: "roulements", titre: "Durée de vie d'un roulement de palier",
+      enonce: `Un roulement à **${typ}** a une charge dynamique de base **C = ${fr(C, 1)} kN**. Il supporte une charge équivalente **P = ${fr(P, 1)} kN** et tourne à **${n} tr/min**.`,
+      questions: [{ label: "L10", rep: l10, unite: "millions de tours", tol: 0.02 }, { label: "L10h", rep: l10h, unite: "h", tol: 0.02 }],
+      correction: `- Exposant : p = ${pt} (roulement à ${typ})\n- L10 = (C/P)^p = (${fr(C, 1)} / ${fr(P, 1)})^${pt} = ${fr(C / P, 3)}^${pt} = **${fr(l10, 1)} millions de tours**\n- L10h = L10 × 10⁶ / (60 × n) = ${fr(l10, 1)} × 10⁶ / (60 × ${n}) = **${fr(l10h, 0)} h**` };
+  },
+  "Moteur asynchrone : ns, g, Pa, couple"(r) {
+    const p = r.choice([1, 2, 3]), f = 50, ns = K.ns(f, p), g = r.choice([0.02, 0.03, 0.04, 0.05]), n = Math.round(ns * (1 - g)), U = 400;
+    const I = r.choice([8.5, 15.2, 21, 28.5]), cos = r.choice([0.8, 0.83, 0.85, 0.87]), eta = r.choice([0.86, 0.89, 0.91]);
+    const pa = K.Pa(U, I, cos), pu = pa * eta, cu = K.couple(pu, n), gr = K.gliss(ns, n) * 100, om = 2 * Math.PI * n / 60;
+    return { module: "electrotech", titre: "Moteur asynchrone d'une pompe",
+      enonce: `Un moteur asynchrone triphasé à **${2 * p} pôles** est alimenté en **${U} V, ${f} Hz**. Il absorbe **${fr(I, 1)} A** avec un **cos φ = ${fr(cos)}** et tourne à **${n} tr/min**. Son rendement est **η = ${fr(eta * 100, 0)} %**.`,
+      questions: [{ label: "Vitesse de synchronisme ns", rep: ns, unite: "tr/min", tol: 0.001 }, { label: "Glissement g", rep: gr, unite: "%", tol: 0.02 },
+        { label: "Puissance absorbée Pa", rep: pa / 1000, unite: "kW", tol: 0.01 }, { label: "Couple utile Cu", rep: cu, unite: "N·m", tol: 0.02 }],
+      correction: `- ${2 * p} pôles, donc p = ${p} paire(s) : ns = 60 × ${f} / ${p} = **${fr(ns, 0)} tr/min**\n- g = (${fr(ns, 0)} − ${n}) / ${fr(ns, 0)} = **${fr(gr)} %**\n- Pa = √3 × ${U} × ${fr(I, 1)} × ${fr(cos)} = **${fr(pa / 1000, 3)} kW**\n- Pu = η × Pa = ${fr(eta)} × ${fr(pa / 1000, 3)} = ${fr(pu / 1000, 3)} kW\n- Ω = 2π × ${n} / 60 = ${fr(om)} rad/s, donc **Cu = ${fr(pu, 0)} / ${fr(om)} = ${fr(cu, 1)} N·m**` };
+  },
+  "Vérin hydraulique : forces et vitesse"(r) {
+    const D = r.choice([40, 50, 63, 80, 100]), d = { 40: 20, 50: 25, 63: 32, 80: 40, 100: 50 }[D], pr = r.choice([80, 100, 120, 150, 200]), Q = r.choice([10, 15, 20, 30]);
+    const Fs = K.forceVerin(pr, D) / 1000, Fr = K.forceVerin(pr, D, d, false) / 1000, vs = K.vitVerin(Q, D) * 1000, S = K.surf(D, 0, true), Sa = K.surf(D, d, false);
+    return { module: "hydraulique", titre: "Dimensionnement d'un vérin de bridage",
+      enonce: `Un vérin hydraulique double effet a un piston de **D = ${D} mm** et une tige de **d = ${d} mm**. Il est alimenté à **${pr} bar** par une pompe débitant **${Q} L/min** (rendement supposé égal à 1).`,
+      questions: [{ label: "Force en sortie de tige", rep: Fs, unite: "kN", tol: 0.02 }, { label: "Force en rentrée de tige", rep: Fr, unite: "kN", tol: 0.02 }, { label: "Vitesse de sortie", rep: vs, unite: "mm/s", tol: 0.02 }],
+      correction: `- p = ${pr} bar = ${fr(pr * 1e5, 0)} Pa\n- S = π × ${fr(D / 1000, 3)}² / 4 = ${fr(S * 1e4, 3)} cm², donc **F sortie = p × S = ${fr(Fs)} kN**\n- S annulaire = π × (${fr(D / 1000, 3)}² − ${fr(d / 1000, 3)}²) / 4 = ${fr(Sa * 1e4, 3)} cm², donc **F rentrée = ${fr(Fr)} kN**\n- Q = ${Q} L/min = ${fr(Q / 60000 * 1e6, 1)} cm³/s, donc **v = Q / S = ${fr(vs, 1)} mm/s**` };
+  },
+};
+
+/* ===================================================================== Vues */
+const NAV = [
+  ["accueil", "Accueil", '<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>'],
+  ["cours", "Cours", '<path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-4a2 2 0 0 0-2 2"/><path d="M14 8v12a2 2 0 0 1 2-2h4V5"/>'],
+  ["labo", "Labo", '<path d="M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/>'],
+  ["pratique", "Pratique", '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'],
+  ["tests", "Tests", '<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/>'],
+  ["resultats", "Résultats", ""], ["formulaire", "Formulaire", ""],
+];
+function construireNav() {
+  $("#nav-haut").replaceChildren(...NAV.map(([k, l]) => h("a", { href: "#" + k, "data-v": k }, l)));
+  const bas = $("#nav-bas"); bas.replaceChildren();
+  for (const [k, l, ico] of NAV.slice(0, 5)) {
+    const a = h("a", { href: "#" + k, "data-v": k }); a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg>`;
+    a.append(h("span", null, l)); bas.append(a);
+  }
+}
+
+function vueAccueil(m) {
+  const glob = P.globale();
+  m.append(
+    h("section", { class: "pile" }, h("p", { class: "sur" }, "Formation · maintenance industrielle"), h("h1", null, "Comprendre, diagnostiquer, fiabiliser"),
+      h("p", { class: "lead" }, "Douze modules de cours, des simulateurs à manipuler, des exercices corrigés et des tests. Pour les techniciens, les étudiants (BTS MS, BUT GIM, Bac Pro MSPC) et tous ceux qui veulent consolider leurs bases.")),
+    h("div", { class: "plaques" }, plaque("Modules", String(C.modules.length)), plaque("Simulateurs", String(Object.keys(DEMOS).length)), plaque("Questions", String(TOUTES.length)), plaque("Maîtrise globale", Math.round(glob * 100) + " %")),
+    h("section", { class: "pile" }, h("h2", null, "Parcours conseillé"),
+      h("div", { class: "grille" }, [["cours", "1. Lire le cours", "Chaque module contient une illustration interactive."], ["labo", "2. Manipuler", "Les simulateurs rendent les notions visibles."],
+        ["pratique", "3. S'exercer", "Calculs à valeurs aléatoires, études de cas, diagnostic."], ["tests", "4. Se tester", "Quiz par module puis examen final."]]
+        .map(([k, t, d]) => h("a", { class: "carte mod-carte", href: "#" + k }, h("h3", null, t), h("p", { class: "note" }, d))))),
+    h("section", { class: "pile" }, h("div", { class: "ligne", style: "justify-content:space-between" }, h("h2", null, "Ma progression"), h("a", { href: "#resultats" }, "Voir le détail")),
+      h("div", { class: "carte" }, C.modules.map(mo => {
+        const v = P.maitrise(mo.id);
+        return h("a", { href: "#cours-" + mo.id.replace(/_/g, "-"), style: "text-decoration:none;color:inherit" }, h("div", { class: "mesure" },
+          h("div", { class: "haut" }, h("span", null, h("span", { class: "mod-code" }, MOD[mo.id].code + "  "), mo.titre), h("b", null, Math.round(v * 100) + " %")),
+          h("div", { class: "barre" }, h("i", { style: `width:${v * 100}%` }))));
+      })),
+      h("p", { class: "note" }, "Maîtrise = 30 % cours terminé + 40 % meilleur score au test + 30 % réussite aux exercices. " +
+        (P.sync === "compte" ? "Votre progression est enregistrée sur votre compte Claude." : "Votre progression est enregistrée sur cet appareil."))),
+    h("p", { class: "note" }, h("a", { href: "#formulaire" }, "Formulaire et glossaire"), " · Contenu conforme aux principales normes (NF EN 13306, FD X 60-000, NF E60-182, ISO 10816-3, NF C18-510). Il ne remplace pas une formation habilitante."));
+}
+
+function vueCours(m, arg) {
+  if (arg) { const id = arg.replace(/-/g, "_"); if (MOD[id]) return vueModule(m, MOD[id]); }
+  m.append(h("h1", null, "Cours"), h("p", { class: "lead" }, "Douze modules, du vocabulaire de base aux techniques de diagnostic."),
+    h("div", { class: "grille" }, C.modules.map(mo => {
+      const fait = P.etat.cours_termines.includes(mo.id), best = P.meilleur(mo.id);
+      return h("a", { class: "carte mod-carte", href: "#cours-" + mo.id.replace(/_/g, "-") },
+        h("div", { class: "ligne", style: "justify-content:space-between" }, h("span", { class: "mod-code" }, MOD[mo.id].code), fait ? h("span", { class: "badge ok" }, "Terminé") : h("span", { class: "badge" }, mo.niveau)),
+        h("h3", null, mo.titre), h("p", { class: "note" }, `${mo.duree} min` + (best != null ? ` · meilleur test : ${Math.round(best * 100)} %` : "")));
+    })));
+}
+function vueModule(m, mo) {
+  const ids = C.modules.map(x => x.id), i = ids.indexOf(mo.id);
+  m.append(h("a", { href: "#cours" }, "← Tous les cours"),
+    h("div", { class: "pile", style: "gap:6px" }, h("span", { class: "mod-code" }, `${mo.code} · ${mo.niveau} · ${mo.duree} min`), h("h1", null, mo.titre)),
+    h("div", { class: "carte" }, h("h3", null, "Objectifs"), h("ul", { style: "margin:0;padding-left:1.2em" }, mo.objectifs.map(o => h("li", null, o)))));
+  mo.sections.forEach((s, k) => {
+    const bloc = h("section", { class: "prose" }, h("h2", null, `${k + 1}. ${s.titre}`));
+    if (s.contenu && s.contenu.trim()) bloc.append(envelopperTables(h("div", { class: "prose", html: md(s.contenu) })));
+    for (const [f, leg] of s.formules || []) bloc.append(h("div", { class: "formule" }, h("div", { html: tex(f) }), leg ? h("div", { class: "leg" }, leg) : null));
+    if (s.encadre) bloc.append(h("div", { class: "encadre" }, s.encadre));
+    m.append(bloc);
+  });
+  if (mo.illustration && DEMOS[mo.illustration]) {
+    const box = h("div", { class: "carte" }, h("p", { class: "sur" }, "Illustration interactive"), h("h2", null, DEMOS[mo.illustration].titre));
+    m.append(box); DEMOS[mo.illustration].f(box, "c-" + mo.id);
+  }
+  m.append(h("div", { class: "carte" }, h("h3", null, "À retenir"), h("ul", { style: "margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px" }, mo.a_retenir.map(r => h("li", null, r)))));
+  const cb = h("input", { type: "checkbox", id: "fini-" + mo.id, checked: P.etat.cours_termines.includes(mo.id) || null });
+  cb.addEventListener("change", () => P.cours(mo.id, cb.checked));
+  m.append(h("label", { class: "bascule", for: cb.id }, cb, "J'ai terminé ce cours"),
+    h("div", { class: "ligne" }, h("button", { class: "btn prim", type: "button", onclick: () => { ETAT.tests = { onglet: "quiz", module: mo.id }; QZ.quiz = null; location.hash = "#tests"; } }, "Passer le test du module"),
+      h("a", { class: "btn", href: "#pratique" }, "S'exercer")),
+    h("div", { class: "ligne", style: "justify-content:space-between" },
+      i > 0 ? h("a", { href: "#cours-" + ids[i - 1].replace(/_/g, "-") }, "← " + MOD[ids[i - 1]].titre) : h("span"),
+      i < ids.length - 1 ? h("a", { href: "#cours-" + ids[i + 1].replace(/_/g, "-") }, MOD[ids[i + 1]].titre + " →") : h("span")));
+}
+
+function vueLabo(m, arg) {
+  const cle = DEMOS[arg] ? arg : "vibrations";
+  const sel = h("select", { id: "labo-choix" }, Object.entries(DEMOS).map(([k, d]) => h("option", { value: k, selected: k === cle || null }, d.titre)));
+  sel.addEventListener("change", () => { location.hash = "#labo-" + sel.value; });
+  m.append(h("h1", null, "Laboratoire"), h("p", { class: "lead" }, "Des simulateurs pour voir les notions du cours. Modifiez les paramètres et observez."),
+    h("label", { class: "ctl", for: "labo-choix" }, h("span", { class: "ctl-l" }, "Simulateur"), sel));
+  const box = h("div", { class: "carte" }, h("div", { class: "ligne", style: "justify-content:space-between" }, h("h2", null, DEMOS[cle].titre), h("a", { class: "note", href: "#cours-" + DEMOS[cle].module.replace(/_/g, "-") }, "Cours associé")));
+  m.append(box); DEMOS[cle].f(box, "l-" + cle);
+}
+
+const ETAT = { pratique: "calculs", tests: { onglet: "quiz", module: C.modules[0].id }, exo: null, diag: null, consig: null, cas: {} };
+function segments(options, actif, rappel) {
+  return h("div", { class: "seg", role: "group" }, options.map(([k, l]) => h("button", { type: "button", "aria-pressed": String(k === actif), onclick: () => rappel(k) }, l)));
+}
+function vuePratique(m) {
+  const zone = h("div", { class: "pile" });
+  const choisir = k => { ETAT.pratique = k; afficher(); };
+  m.append(h("h1", null, "Mise en pratique"), segments([["calculs", "Calculs guidés"], ["cas", "Études de cas"], ["diag", "Diagnostic vibratoire"], ["consig", "Consignation"]], ETAT.pratique, choisir), zone);
+  ({ calculs: pratCalculs, cas: pratCas, diag: pratDiag, consig: pratConsig })[ETAT.pratique](zone);
+}
+function pratCalculs(z) {
+  const noms = Object.keys(GEN);
+  if (!ETAT.exo) ETAT.exo = { type: noms[0], seed: graine(), saisies: {}, res: null, compte: false };
+  const e = ETAT.exo, ex = GEN[e.type](Rng(e.seed));
+  const sel = h("select", { id: "exo-type" }, noms.map(n => h("option", { value: n, selected: n === e.type || null }, n)));
+  sel.addEventListener("change", () => { ETAT.exo = { type: sel.value, seed: graine(), saisies: {}, res: null, compte: false }; afficher(); });
+  const carte = h("div", { class: "carte" }, h("span", { class: "mod-code" }, titreModule(ex.module)), h("h2", null, ex.titre), h("div", { class: "prose", html: md(ex.enonce) }));
+  if (ex.tableau) {
+    const [tete, ...lignes] = ex.tableau;
+    carte.append(h("div", { class: "table-wrap" }, h("table", { class: "t" }, h("thead", null, h("tr", null, tete.map((c, j) => h("th", { class: j ? "num" : null }, c)))),
+      h("tbody", null, lignes.map(l => h("tr", null, l.map((c, j) => h("td", { class: j && typeof c !== "string" || /^[\d,]+$/.test(String(c)) ? "num" : null }, String(c)))))))));
+  }
+  const form = h("form", { class: "carte", novalidate: true }, h("h3", null, "Vos réponses"), h("p", { class: "note" }, "La virgule décimale est acceptée."));
+  ex.questions.forEach((q, i) => {
+    const id = `rep-${i}`, inp = h("input", { id, type: "text", inputmode: "decimal", autocomplete: "off", value: e.saisies[i] || "" });
+    inp.addEventListener("input", () => { e.saisies[i] = inp.value; });
+    const ligne = h("label", { class: "ctl", for: id }, h("span", { class: "ctl-l" }, q.label + (q.unite ? ` (${q.unite})` : "")), inp);
+    if (e.res) ligne.append(h("div", { class: "msg " + (e.res[i] ? "ok" : "ko") }, e.res[i] ? "Juste." : `Valeur attendue : ${fr(q.rep, 2)} ${q.unite}`.trim()));
+    form.append(ligne);
+  });
+  form.append(h("div", { class: "ligne" }, h("button", { class: "btn prim", type: "submit" }, "Vérifier"),
+    h("button", { class: "btn", type: "button", onclick: () => { ETAT.exo = { type: e.type, seed: graine(), saisies: {}, res: null, compte: false }; afficher(); } }, "Nouvel énoncé")));
+  form.addEventListener("submit", ev => {
+    ev.preventDefault();
+    e.res = ex.questions.map((q, i) => estCorrect(lireNombre(e.saisies[i]), q.rep, q.tol));
+    if (!e.compte) { P.exo(e.type, ex.module, e.res.every(Boolean)); e.compte = true; }
+    afficher();
+  });
+  z.append(h("label", { class: "ctl", for: "exo-type" }, h("span", { class: "ctl-l" }, "Type d'exercice"), sel), carte, form);
+  if (e.res) {
+    if (e.res.every(Boolean)) z.append(h("div", { class: "msg ok" }, "Toutes les réponses sont justes."));
+    z.append(h("details", { class: "cas", open: !e.res.every(Boolean) || null }, h("summary", null, "Correction détaillée"), envelopperTables(h("div", { class: "prose", html: md(ex.correction) }))));
+  }
+}
+function pratCas(z) {
+  z.append(h("p", { class: "lead" }, "Analysez chaque situation de terrain et posez un diagnostic."));
+  C.cas.forEach((cas, i) => {
+    const st = ETAT.cas[i] || (ETAT.cas[i] = { choix: null, res: null, ouvert: false });
+    const opts = h("fieldset", null, h("legend", null, cas.question), cas.options.map((o, j) => {
+      const id = `cas-${i}-${j}`, inp = h("input", { type: "radio", name: `cas-${i}`, id, checked: st.choix === j || null });
+      inp.addEventListener("change", () => { st.choix = j; btn.disabled = false; });
+      return h("label", { class: "opt" + (st.res != null ? (j === cas.reponse ? " bonne" : j === st.choix ? " fausse" : "") : ""), for: id }, inp, h("span", null, o));
+    }));
+    const btn = h("button", { class: "btn prim", type: "button", disabled: st.choix == null || null, onclick: () => {
+      st.res = st.choix === cas.reponse; P.exo("Étude de cas : " + cas.titre, cas.module, st.res); st.ouvert = true; afficher(); } }, "Vérifier");
+    const det = h("details", { class: "cas", open: st.ouvert || null }, h("summary", null, h("span", null, `Cas ${i + 1} · ${cas.titre}`), st.res != null ? h("span", { class: "badge" + (st.res ? " ok" : "") }, st.res ? "Réussi" : "À revoir") : null),
+      h("div", null, h("p", { class: "note" }, titreModule(cas.module)), h("p", null, cas.situation), opts, btn,
+        st.res != null ? h("div", { class: "msg " + (st.res ? "ok" : "ko") }, (st.res ? "Bon diagnostic. " : "Ce n'est pas la cause la plus probable. ") + cas.explication) : null));
+    det.addEventListener("toggle", () => { st.ouvert = det.open; });
+    z.append(det);
+  });
+}
+const DIAG = { balourd: { balourd: 4 }, desalignement: { desalignement: 3 }, desserrage: { desserrage: 1.6 }, roulement_be: { roulement_be: 2.5 }, engrenage: { engrenage: 3 }, electrique: { electrique: 3 } };
+function pratDiag(z) {
+  if (!ETAT.diag) ETAT.diag = { defaut: melanger(Object.keys(DIAG))[0], vit: melanger([1000, 1480, 1800, 2950])[0], seed: graine(), choix: null, res: null, env: false, fmax: 1000 };
+  const d = ETAT.diag, { s, fr: fr_, roul } = signalMachine(d.vit, DIAG[d.defaut], 0.15, d.seed);
+  const graphes = h("div", { class: "pile" });
+  z.append(h("p", { class: "lead" }, "Un défaut est caché dans cette machine. Analysez le spectre (et l'enveloppe si besoin), puis identifiez-le. Repérez les multiples de la fréquence de rotation."),
+    h("div", { class: "ligne" }, h("button", { class: "btn", type: "button", onclick: () => { ETAT.diag = null; afficher(); } }, "Nouvelle machine")),
+    h("div", { class: "plaques" }, plaque("Vitesse", d.vit + " tr/min"), plaque("Fréquence de rotation", fr(fr_) + " Hz"), plaque("Réducteur", "23 dents", "pignon")),
+    controles(d, [{ k: "fmax", label: "Fréquence maximale affichée", type: "select", num: true, options: [[200, "200 Hz"], [500, "500 Hz"], [1000, "1 000 Hz"], [2000, "2 000 Hz"], [4000, "4 000 Hz"]] },
+      { k: "env", label: "Afficher le spectre d'enveloppe", type: "bascule" }], () => graphesVibration(graphes, s, fr_, roul, d.fmax, d.env), "diag"), graphes);
+  graphesVibration(graphes, s, fr_, roul, d.fmax, d.env);
+  const fs_ = h("fieldset", null, h("legend", null, "Quel est le défaut ?"), Object.entries(DEFAUTS).map(([k, l]) => {
+    const id = "diag-" + k, inp = h("input", { type: "radio", name: "diag", id, checked: d.choix === k || null, disabled: d.res != null || null });
+    inp.addEventListener("change", () => { d.choix = k; btn.disabled = false; });
+    return h("label", { class: "opt" + (d.res != null ? (k === d.defaut ? " bonne" : k === d.choix ? " fausse" : "") : ""), for: id }, inp, h("span", null, l));
+  }));
+  const btn = h("button", { class: "btn prim", type: "button", disabled: d.choix == null || d.res != null || null, onclick: () => { d.res = d.choix === d.defaut; P.exo("Diagnostic vibratoire", "vibrations", d.res); afficher(); } }, "Valider mon diagnostic");
+  z.append(fs_, btn);
+  if (d.res != null) {
+    const ind = { balourd: `pic dominant à 1× (${fr(fr_)} Hz).`, desalignement: `pic 2× (${fr(2 * fr_)} Hz) supérieur au 1×, avec du 3×.`, desserrage: "série d'harmoniques de 1× à 8× et sous-harmonique ½×.",
+      roulement_be: `résonance vers 2,4 kHz ; l'enveloppe révèle BPFO = ${fr(roul.bpfo, 1)} Hz et ses harmoniques.`, engrenage: `pic à GMF = 23 × ${fr(fr_)} = ${fr(23 * fr_)} Hz avec bandes latérales à ± ${fr(fr_)} Hz.`,
+      electrique: "pic à 100 Hz (2 × 50 Hz), indépendant de la vitesse de rotation." }[d.defaut];
+    z.append(h("div", { class: "msg " + (d.res ? "ok" : "ko") }, h("b", null, d.res ? "Exact. " : "Raté. "), `Il s'agissait d'un ${DEFAUTS[d.defaut].toLowerCase()} : ${ind}`));
+  }
+}
+function pratConsig(z) {
+  if (!ETAT.consig) ETAT.consig = { ordre: melanger(C.consignation), choix: [null, null, null, null, null], res: null };
+  const c = ETAT.consig;
+  z.append(h("p", { class: "lead" }, "Remettez dans l'ordre les cinq étapes de la consignation électrique (NF C18-510)."),
+    h("div", { class: "ligne" }, h("button", { class: "btn", type: "button", onclick: () => { ETAT.consig = null; afficher(); } }, "Mélanger à nouveau")));
+  const carte = h("div", { class: "carte" });
+  c.choix.forEach((v, i) => {
+    const id = "consig-" + i, sel = h("select", { id }, h("option", { value: "" }, "Choisir une étape…"), c.ordre.map(e => h("option", { value: e, selected: e === v || null }, e)));
+    sel.addEventListener("change", () => { c.choix[i] = sel.value || null; c.res = null; btn.disabled = c.choix.includes(null); });
+    carte.append(h("label", { class: "ctl", for: id }, h("span", { class: "ctl-l" }, "Étape " + (i + 1)), sel));
+  });
+  const btn = h("button", { class: "btn prim", type: "button", disabled: c.choix.includes(null) || null, onclick: () => { c.res = c.choix.every((v, i) => v === C.consignation[i]); P.exo("Ordre de consignation", "securite", c.res); afficher(); } }, "Vérifier l'ordre");
+  carte.append(btn); z.append(carte);
+  if (c.res === true) z.append(h("div", { class: "msg ok" }, "Ordre parfait. Il reste à délimiter et baliser la zone de travail avant d'intervenir."));
+  if (c.res === false) z.append(h("div", { class: "msg ko" }, h("b", null, "Ordre incorrect. "), "Le bon ordre est :", h("ol", { style: "margin:6px 0 0;padding-left:1.3em" }, C.consignation.map(e => h("li", null, e))),
+    h("p", { class: "note", style: "margin-top:6px" }, "Moyen mnémotechnique : Sépare, Condamne, Identifie, Vérifie, Met à la terre.")));
+}
+
+const QZ = { quiz: null, examen: null };
+function nouveauQuestionnaire(source, nb) {
+  const qs = melanger(source).slice(0, nb || source.length).map(([module, q]) => {
+    const ordre = melanger(q.options.map((_, i) => i));
+    return { module, q: q.q, options: ordre.map(i => q.options[i]), rep: ordre.indexOf(q.reponse), expl: q.explication };
+  });
+  return { qs, choix: qs.map(() => null), corrige: false, score: 0 };
+}
+function questionnaire(z, cle, enregistrer) {
+  const e = QZ[cle];
+  if (e.corrige) {
+    const ratio = e.score / e.qs.length;
+    z.append(h("div", { class: "msg " + (ratio >= 0.7 ? "ok" : "att") }, h("b", null, `Score : ${e.score} / ${e.qs.length} (${Math.round(ratio * 100)} %). `),
+      ratio >= 0.7 ? "Réussi." : "Seuil de réussite : 70 %. Relisez le cours et réessayez."));
+    if (cle === "examen") {
+      const par = {}; e.qs.forEach((q, i) => (par[q.module] = par[q.module] || []).push(e.choix[i] === q.rep));
+      z.append(h("div", { class: "carte" }, h("h3", null, "Bilan par module"), Object.entries(par).map(([mid, l]) => mesure(titreModule(mid), l.filter(Boolean).length / l.length, [0.7, 0.7]))));
+    }
+  }
+  e.qs.forEach((q, i) => {
+    const fs_ = h("fieldset", { class: "carte" }, h("legend", { style: "font-weight:600;display:flex;flex-direction:column;gap:2px" }, h("span", { class: "qnum" }, `Question ${i + 1} / ${e.qs.length}`), q.q),
+      q.options.map((o, j) => {
+        const id = `${cle}-${i}-${j}`, inp = h("input", { type: "radio", name: `${cle}-${i}`, id, checked: e.choix[i] === j || null, disabled: e.corrige || null });
+        inp.addEventListener("change", () => { e.choix[i] = j; });
+        const cl = e.corrige ? (j === q.rep ? " bonne" : j === e.choix[i] ? " fausse" : "") : "";
+        return h("label", { class: "opt" + cl, for: id }, inp, h("span", null, o));
+      }));
+    if (e.corrige) fs_.append(h("div", { class: "msg " + (e.choix[i] === q.rep ? "ok" : "ko") }, (e.choix[i] === q.rep ? "Correct. " : e.choix[i] == null ? "Sans réponse. " : "Incorrect. ") + q.expl));
+    z.append(fs_);
+  });
+  if (!e.corrige) z.append(h("button", { class: "btn prim plein", type: "button", onclick: () => {
+    e.score = e.qs.reduce((s, q, i) => s + (e.choix[i] === q.rep ? 1 : 0), 0); e.corrige = true; enregistrer(e.score, e.qs.length); afficher(); window.scrollTo(0, 0); } }, "Valider mes réponses"));
+  else z.append(h("button", { class: "btn plein", type: "button", onclick: () => { QZ[cle] = null; afficher(); } }, "Recommencer avec de nouvelles questions"));
+}
+function vueTests(m) {
+  const t = ETAT.tests, zone = h("div", { class: "pile" });
+  m.append(h("h1", null, "Tests"), segments([["quiz", "Quiz par module"], ["examen", "Examen final"]], t.onglet, k => { t.onglet = k; afficher(); }), zone);
+  if (t.onglet === "quiz") {
+    const sel = h("select", { id: "quiz-module" }, C.modules.map(mo => h("option", { value: mo.id, selected: mo.id === t.module || null }, mo.titre)));
+    sel.addEventListener("change", () => { t.module = sel.value; QZ.quiz = null; afficher(); });
+    const best = P.meilleur(t.module);
+    zone.append(h("label", { class: "ctl", for: "quiz-module" }, h("span", { class: "ctl-l" }, "Module"), sel),
+      h("p", { class: "note" }, `${C.questions[t.module].length} questions, ordre et réponses mélangés à chaque tentative` + (best != null ? ` · meilleur score : ${Math.round(best * 100)} %` : "")));
+    if (!QZ.quiz || QZ.quiz.module !== t.module) { QZ.quiz = nouveauQuestionnaire(C.questions[t.module].map(q => [t.module, q])); QZ.quiz.module = t.module; }
+    questionnaire(zone, "quiz", (s, n) => P.quiz(t.module, s, n));
+  } else {
+    zone.append(h("p", { class: "lead" }, `20 questions tirées au hasard parmi les ${TOUTES.length} de la banque, tous modules confondus. Seuil de réussite : 70 %.`));
+    if (!QZ.examen) zone.append(h("button", { class: "btn prim", type: "button", onclick: () => { QZ.examen = nouveauQuestionnaire(TOUTES, 20); afficher(); } }, "Démarrer l'examen"));
+    else questionnaire(zone, "examen", (s, n) => P.examen(s, n));
+  }
+}
+
+function vueResultats(m) {
+  const e = P.etat;
+  m.append(h("h1", null, "Mes résultats"));
+  if (!e.quiz.length && !e.exercices.length && !e.examens.length) m.append(h("div", { class: "msg info" }, "Aucun résultat pour l'instant. Passez un test ou faites un exercice pour voir vos statistiques ici."));
+  m.append(h("div", { class: "carte" }, h("h3", null, "Maîtrise par module"), C.modules.map(mo => mesure(mo.titre, P.maitrise(mo.id), [0.4, 0.7]))));
+  if (e.quiz.length) {
+    const g = graph(320), parMod = {};
+    e.quiz.forEach(q => (parMod[q.module] = parMod[q.module] || []).push(q.score / q.total * 100));
+    m.append(h("div", { class: "carte" }, h("h3", null, "Tests par module"), g));
+    plot(g, Object.entries(parMod).map(([mid, l]) => ({ x: l.map((_, i) => i + 1), y: l, mode: "lines+markers", name: titreModule(mid) })),
+      { height: 320, hovermode: "closest", legend: { y: -0.3, orientation: "h" }, margin: { b: 20 }, xaxis: { title: { text: "Tentative" }, dtick: 1 }, yaxis: { range: [0, 105], ticksuffix: " %" },
+        shapes: [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: 70, y1: 70, line: { color: tok("--muted"), dash: "dash" } }] });
+  }
+  if (e.examens.length) {
+    const g = graph(260), y = e.examens.map(x => x.score / x.total * 100);
+    m.append(h("div", { class: "carte" }, h("h3", null, "Examens finaux"), g));
+    plot(g, [{ type: "bar", x: y.map((_, i) => "Examen " + (i + 1)), y, text: y.map(v => Math.round(v) + " %"), textposition: "outside", marker: { color: y.map(v => v >= 70 ? tok("--ok") : tok("--bad")) } }],
+      { height: 260, showlegend: false, hovermode: "closest", yaxis: { range: [0, 110], ticksuffix: " %" } });
+  }
+  if (e.exercices.length) {
+    const st = {}; e.exercices.forEach(x => { const s = st[x.type] || (st[x.type] = [0, 0]); s[0]++; if (x.reussi) s[1]++; });
+    m.append(h("div", { class: "carte" }, h("h3", null, "Exercices pratiques"), h("div", { class: "table-wrap" }, h("table", { class: "t" },
+      h("thead", null, h("tr", null, h("th", null, "Exercice"), h("th", { class: "num" }, "Essais"), h("th", { class: "num" }, "Réussite"))),
+      h("tbody", null, Object.entries(st).sort((a, b) => b[1][0] - a[1][0]).map(([k, [n, ok]]) => h("tr", null, h("td", null, k), h("td", { class: "num" }, String(n)), h("td", { class: "num" }, Math.round(ok / n * 100) + " %"))))))));
+  }
+  const conf = h("div", { class: "ligne" });
+  const demander = () => conf.replaceChildren(h("span", null, "Toute la progression sera effacée."),
+    h("button", { class: "btn prim", type: "button", onclick: () => { P.reinitialiser(); afficher(); } }, "Confirmer"), h("button", { class: "btn", type: "button", onclick: () => conf.replaceChildren(btnR()) }, "Annuler"));
+  const btnR = () => h("button", { class: "btn", type: "button", onclick: demander }, "Réinitialiser ma progression");
+  conf.append(btnR());
+  m.append(h("p", { class: "note" }, P.sync === "compte" ? "Progression enregistrée sur votre compte Claude : vous la retrouvez sur tous vos appareils." : "Progression enregistrée dans ce navigateur."), conf);
+}
+
+function vueFormulaire(m) {
+  const rech = h("input", { type: "search", id: "form-rech", placeholder: "Filtrer : MTBF, couple, vérin…" }), liste = h("div", { class: "pile" });
+  m.append(h("h1", null, "Formulaire et glossaire"), h("label", { class: "ctl", for: "form-rech" }, h("span", { class: "ctl-l" }, "Rechercher"), rech), liste);
+  function rendre() {
+    const q = rech.value.trim().toLowerCase(); liste.replaceChildren();
+    for (const mo of C.modules) {
+      const f = mo.sections.flatMap(s => (s.formules || []).map(([x, l]) => [s.titre, x, l])).filter(([a, b, c]) => !q || (a + b + c).toLowerCase().includes(q));
+      if (!f.length) continue;
+      liste.append(h("div", { class: "carte" }, h("h3", null, mo.titre), f.map(([, x, l]) => h("div", { class: "formule" }, h("div", { html: tex(x) }), l ? h("div", { class: "leg" }, l) : null))));
+    }
+    const g = Object.entries(C.glossaire).filter(([a, b]) => !q || (a + b).toLowerCase().includes(q));
+    if (g.length) liste.append(h("div", { class: "carte" }, h("h3", null, "Glossaire"), h("dl", { style: "margin:0;display:flex;flex-direction:column;gap:8px" }, g.map(([a, b]) => h("div", null, h("dt", { style: "font-weight:600" }, a), h("dd", { style: "margin:0;color:var(--muted)" }, b))))));
+    if (!liste.children.length) liste.append(h("p", { class: "note" }, "Aucun résultat pour cette recherche."));
+  }
+  rech.addEventListener("input", rendre); rendre();
+}
+
+const VUES = { accueil: vueAccueil, cours: vueCours, labo: vueLabo, pratique: vuePratique, tests: vueTests, resultats: vueResultats, formulaire: vueFormulaire };
+let derniereVue = "";
+function afficher() {
+  const hs = (location.hash.slice(1) || "accueil"), i = hs.indexOf("-"), v = i < 0 ? hs : hs.slice(0, i), arg = i < 0 ? "" : hs.slice(i + 1);
+  const vue = VUES[v] ? v : "accueil", m = $("#vue"), y = window.scrollY;
+  m.replaceChildren();
+  VUES[vue](m, arg);
+  document.querySelectorAll("[data-v]").forEach(a => a.dataset.v === vue ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (hs !== derniereVue) { window.scrollTo(0, 0); derniereVue = hs; } else window.scrollTo(0, y);
+  majChip();
+}
+
+P.charger();
+construireNav();
+afficher();
+window.addEventListener("hashchange", afficher);
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", replotAll);
+new MutationObserver(replotAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+P.brancher();
+</script>
