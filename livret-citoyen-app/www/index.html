@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000091">
+  <meta name="description" content="Cours, tests, révisions et entraînement oral sur le Livret du citoyen (édition mai 2026).">
+  <title>Livret Citoyen</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="img/icon-192.png">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header id="topbar">
+    <button id="backBtn" class="icon-btn" aria-label="Retour" hidden>←</button>
+    <h1 id="title">Livret Citoyen</h1>
+    <button id="settingsBtn" class="icon-btn" aria-label="Réglages">⚙️</button>
+  </header>
+  <main id="view" tabindex="-1"></main>
+  <nav id="tabbar">
+    <a href="#home" data-tab="home"><span>🏠</span>Accueil</a>
+    <a href="#cours" data-tab="cours"><span>📘</span>Cours</a>
+    <a href="#tests" data-tab="tests"><span>📝</span>Tests</a>
+    <a href="#oral" data-tab="oral"><span>🎙️</span>Oral</a>
+    <a href="#stats" data-tab="stats"><span>📊</span>Progrès</a>
+  </nav>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/capacitor.js"></script>
+  <script src="data/p1.js"></script>
+  <script src="data/p2.js"></script>
+  <script src="data/p3.js"></script>
+  <script src="data/p4a.js"></script>
+  <script src="data/p4b.js"></script>
+  <script src="data/p4c.js"></script>
+  <script src="data/p5a.js"></script>
+  <script src="data/p5b.js"></script>
+  <script src="data/p6.js"></script>
+  <script src="js/figures.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

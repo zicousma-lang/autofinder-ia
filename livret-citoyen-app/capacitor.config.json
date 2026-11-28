@@ -1,0 +1,9 @@
+{
+  "appId": "fr.livretcitoyen.revision",
+  "appName": "Livret Citoyen",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_notify", "iconColor": "#000091" }
+  }
+}
