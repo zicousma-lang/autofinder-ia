@@ -1,0 +1,6 @@
+# Caddy obtient et renouvelle automatiquement le certificat HTTPS (Let's Encrypt)
+# pour le domaine défini dans la variable DOMAIN (fichier .env).
+{$DOMAIN} {
+	encode gzip zstd
+	reverse_proxy app:8501
+}
