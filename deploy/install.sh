@@ -5,6 +5,7 @@ set -euo pipefail
 
 DOMAIN="${1:?Usage: sudo bash install.sh mon-domaine.fr}"
 REPO="${REPO:-https://github.com/zicousma-lang/autofinder-ia.git}"
+BRANCH="${BRANCH:-main}"
 DIR="/opt/autofinder-ia"
 
 if [ "$(id -u)" -ne 0 ]; then echo "Lance ce script avec sudo."; exit 1; fi
@@ -30,7 +31,7 @@ echo "==> Récupération du code"
 if [ -d "$DIR/.git" ]; then
   git -C "$DIR" pull --ff-only
 else
-  git clone "$REPO" "$DIR"
+  git clone --branch "$BRANCH" "$REPO" "$DIR"
 fi
 cd "$DIR"
 echo "DOMAIN=$DOMAIN" > .env
